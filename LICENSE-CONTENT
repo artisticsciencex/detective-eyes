@@ -1,0 +1,23 @@
+Content licence
+
+Copyright (c) 2026 The Detective Eyes authors (as listed on the paper, https://doi.org/10.1145/3817122.3872907)
+
+1. Prompts (code/prompts/), documentation (README.md, docs/), questionnaires, attention items
+   (data/part1_attention_items.json), the clip manifest (data/part1_clips.json), aggregate result
+   tables (analysis/results/) and the
+   frozen narrations of the clips neon_ps1_5 and neon_ps1_6 (rows of data/part1_frozen_narrations.*
+   whose clip_id starts with "neon_") are licensed under the Creative Commons Attribution 4.0
+   International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+2. Narrations of the clip aria_ea_loc2 are research observations derived from the Aria Everyday
+   Activities Dataset. They are provided for non-commercial research only, under the AEA Dataset
+   License Agreement (https://www.projectaria.com/datasets/aea/license/).
+   [Aria Everyday Activities Dataset, Meta Reality Labs-R]
+
+3. Narrations of the clip aria_g2_play are derived from the Aria Gen 2 Pilot Dataset and are
+   provided under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/).
+   Kong et al., Aria Gen 2 Pilot Dataset, 2025, arXiv:2510.16134.
+   Changes: 80 s window, re-encoded, audio removed, frames sampled every 4 s, narrations generated.
+
+No rights beyond these dataset terms are granted for items 2 and 3. The Project Aria recordings
+themselves are not included.

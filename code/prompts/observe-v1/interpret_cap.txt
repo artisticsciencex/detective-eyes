@@ -1,0 +1,8 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+Describe the most notable thing in this image in one plain sentence
+(60-140 characters).
+
+Reply with the sentence only.

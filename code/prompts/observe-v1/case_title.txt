@@ -1,0 +1,13 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+Extract a TITLE for this piece: 3-6 words, naming a concrete thing from the text —
+ideally the object the case turned on. In the manner of story titles like "The Rusted
+License Plate Frame": specific, physical, quietly loaded. No colons, no quotation
+marks, and none of these words: mystery, case, investigation, secret, story.
+
+THE TEXT:
+{{ notes }}
+
+Reply with the title only.

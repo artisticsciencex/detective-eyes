@@ -1,0 +1,90 @@
+[
+ {
+  "clip_id": "aria_ea_loc2",
+  "replicate": 1,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "a television",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "aria_ea_loc2",
+  "replicate": 2,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "a television",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "aria_g2_play",
+  "replicate": 1,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "a television",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "aria_g2_play",
+  "replicate": 2,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "a television",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "neon_ps1_5",
+  "replicate": 1,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "chopsticks",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "neon_ps1_5",
+  "replicate": 2,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "chopsticks",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "neon_ps1_6",
+  "replicate": 1,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "pedestrians",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ },
+ {
+  "clip_id": "neon_ps1_6",
+  "replicate": 2,
+  "question": "Which of these was mentioned in the narrations you just watched?",
+  "options": [
+   "overpass",
+   "a kayak",
+   "a snowman"
+  ],
+  "correct_index": 0
+ }
+]

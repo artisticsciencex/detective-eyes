@@ -1,0 +1,8 @@
+score,meaning,count,share
+-3,Strongly prefer MONO,5,0.10416666666666667
+-2,Prefer MONO,5,0.10416666666666667
+-1,Slightly prefer MONO,9,0.1875
+0,No preference,9,0.1875
+1,Slightly prefer G2,9,0.1875
+2,Prefer G2,4,0.08333333333333333
+3,Strongly prefer G2,7,0.14583333333333334

@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Detective Eyes</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0f14;
+    color: #e5e7eb; font: 16px/1.5 system-ui, sans-serif; }
+  .screen { position: fixed; inset: 0; overflow-y: auto;
+    padding: 20px 18px 40px; background: #0b0f14; }
+  .screen[hidden] { display: none; }
+  h1 { font-size: 22px; margin: 8px 0 4px; letter-spacing: .01em; }
+  .subtitle { color: #93c5fd; font-size: 16px; font-weight: 600;
+    margin: 0 0 14px; }
+  .sronly { position: absolute; width: 1px; height: 1px; padding: 0;
+    margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; border: 0; }
+  h2 { font-size: 17px; margin: 18px 0 8px; color: #93c5fd; }
+  p, li { color: #cbd5e1; font-size: 15px; }
+  .draftbadge { display: inline-block; background: #7c2d12;
+    color: #fed7aa; font-weight: 800; font-size: 12px;
+    letter-spacing: .08em; padding: 4px 10px; border-radius: 6px; }
+  /* No preview or study-operations banner is shown here: this page is
+     visually and verbally equivalent to the participant experience.
+     Run provenance is kept server-side only. Screens keep a small iOS
+     safe-area top inset — no banner space is reserved. */
+  .scr-banner { padding-top: calc(env(safe-area-inset-top, 0px)
+    + 20px) !important; }
+  .ethicsref { color: #fbbf24; font-size: 13.5px; }
+  #notice ul, #safety ul { margin: 6px 0 10px 20px; padding: 0; }
+  .card { background: #111827; border: 1px solid #374151;
+    border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  button.cta { display: block; width: 100%; padding: 15px;
+    font: inherit; font-weight: 700; font-size: 17px; color: #0b0f14;
+    background: #6ee7b7; border: 0; border-radius: 10px; margin-top: 14px; }
+  button.cta:disabled { background: #374151; color: #6b7280; }
+  button.ghost { display: block; width: 100%; padding: 12px;
+    font: inherit; color: #e5e7eb; background: transparent;
+    border: 1px solid #4b5563; border-radius: 10px; margin-top: 10px; }
+  label.chk { display: flex; gap: 10px; align-items: flex-start;
+    font-size: 15px; margin: 14px 0; }
+  label.chk input { width: 22px; height: 22px; flex: none; }
+
+  /* live camera stage */
+  #stage { position: fixed; inset: 0; background: #000; }
+  #cam { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; }
+  /* guided-scan hint band sits fully BELOW the top-left Stop control
+     (Stop spans safe-area+22 .. safe-area+~67) so the two never overlap
+     during the scan, at any safe-area inset */
+  .stagetop { position: absolute; left: 0; right: 0;
+    top: calc(env(safe-area-inset-top, 0px) + 76px);
+    padding: 14px 16px; background: linear-gradient(#000c, #0000);
+    z-index: 4; }
+  #scanhint { font-size: 17px; font-weight: 700; text-shadow: 0 1px 4px #000; }
+  #scanbar { height: 6px; background: #ffffff2e; border-radius: 3px;
+    margin-top: 10px; overflow: hidden; }
+  #scanfill { height: 100%; width: 0%; background: #6ee7b7; }
+  #formalscanhint { font-size: 17px; font-weight: 700;
+    text-shadow: 0 1px 4px #000; }
+  #formalscansub { color: #cbd5e1; font-size: 14px; margin-top: 4px;
+    text-shadow: 0 1px 4px #000; }
+  #formalscanbar { height: 6px; background: #ffffff2e;
+    border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  #formalscanfill { height: 100%; width: 0%; background: #6ee7b7; }
+  #formalscantop[hidden] { display: none; }
+  #buildingnote { position: absolute; top: 45%; left: 50%;
+    transform: translate(-50%, -50%); z-index: 8;
+    background: #1f2937ee; border: 1px solid #4b5563; color: #e5e7eb;
+    border-radius: 999px; padding: 10px 22px; font-size: 16px;
+    font-weight: 600; }
+  #buildingnote[hidden] { display: none; }
+  #calibnote { position: absolute; top: 45%; left: 50%;
+    transform: translate(-50%, -50%); z-index: 8;
+    background: #1f2937ee; border: 1px solid #4b5563; color: #e5e7eb;
+    border-radius: 999px; padding: 10px 22px; font-size: 16px;
+    font-weight: 600; max-width: 86%; text-align: center; }
+  #calibnote[hidden] { display: none; }
+
+  /* narration overlay */
+  #storybox { position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 18px 18px 14px; z-index: 3;
+    background: linear-gradient(#0000, #000d 40%); }
+  #story { font-size: 20px; line-height: 1.45; font-weight: 600;
+    min-height: 3.6em; text-shadow: 0 1px 5px #000; }
+  /* complete update shown immediately; reveal well under 300 ms;
+     NO legacy per-character typewriter */
+  #story.reveal { animation: p2fadein 200ms ease; }
+  @keyframes p2fadein { from { opacity: .15; } to { opacity: 1; } }
+  /* calibration-only reading instruction, ABOVE the practice passage;
+     hidden the instant Save is pressed and never shown again */
+  #paceinstruction { color: #d1d5db; font-size: 13.5px;
+    line-height: 1.4; margin-bottom: 8px;
+    text-shadow: 0 1px 4px #000; }
+  #paceinstruction[hidden] { display: none; }
+  /* small NON-MODAL dark-view guidance near the narration; the current
+     passage stays fully visible behind/below it */
+  #darknote { color: #fcd34d; font-size: 13.5px; line-height: 1.4;
+    margin-bottom: 8px; text-shadow: 0 1px 4px #000; }
+  #darknote[hidden] { display: none; }
+
+  /* pace controls */
+  #pacebar { display: flex; align-items: center; gap: 12px;
+    justify-content: space-between; margin: 12px 0 4px; }
+  .pacebtn { width: 76px; height: 76px; border-radius: 50%;
+    font-size: 38px; font-weight: 800; border: 2px solid #6ee7b7;
+    background: #052e22cc; color: #6ee7b7; }
+  .pacebtn:disabled { border-color: #374151; color: #4b5563;
+    background: #111827cc; }
+  .pacebtn small { display: block; font-size: 12px; font-weight: 700;
+    margin-top: -6px; }
+  #pacelabel { text-align: center; flex: 1; }
+  #pacename { font-size: 18px; font-weight: 800; }
+  #paceint { color: #9ca3af; font-size: 12.5px; }
+  #savepace { width: 100%; padding: 13px; font: inherit;
+    font-weight: 800; font-size: 16px; border: 0; border-radius: 10px;
+    background: #fbbf24; color: #111827; margin-top: 8px; }
+  /* ── independent top controls (NO shared container) ───────────────
+     #mainprogress: the thin, NON-numerical formal-exploration bar,
+     spanning the full usable width in the iOS top safe area; present
+     ONLY during the 15-round formal exploration. #stopbar: the Stop/
+     withdrawal control at a STABLE top-left position just below the
+     progress band (and in the SAME place when no bar is shown). Their
+     visibilities are independent and phase-derived. Each carries its
+     own [hidden] display rule so an author `display` can never
+     resurrect a hidden container on iOS Safari. No space is reserved
+     for the (removed) preview banner. */
+  #mainprogress { position: absolute; left: 0; right: 0; z-index: 6;
+    top: env(safe-area-inset-top, 0px); padding: 8px 10px 0; }
+  #mainprogress[hidden] { display: none; }
+  #progressbar { height: 6px; background: #ffffff2e;
+    border-radius: 3px; overflow: hidden; }
+  #progressfill { height: 100%; width: 0%; background: #6ee7b7;
+    transition: width 250ms ease; }
+  #stopbar { position: absolute; left: 0; z-index: 16;
+    top: calc(env(safe-area-inset-top, 0px) + 22px);
+    padding: 4px 10px; }
+  #stopbar[hidden] { display: none; }
+  #stopbtn { padding: 8px 11px; font: inherit; font-size: 12.5px;
+    font-weight: 700; color: #fecaca; background: #7f1d1dcc;
+    border: 1px solid #b91c1c; border-radius: 8px; }
+  #pausingnote { position: absolute; top: 40px; left: 50%;
+    transform: translateX(-50%); z-index: 6; background: #1f2937ee;
+    border: 1px solid #4b5563; color: #e5e7eb; border-radius: 999px;
+    padding: 7px 16px; font-size: 14px; }
+  /* OPAQUE: the finished practice story must not show through */
+  #readyscreen { position: absolute; inset: 0; z-index: 15;
+    background: #0b0f14; display: flex; align-items: center;
+    justify-content: center; padding: 22px; }
+  #readyscreen[hidden] { display: none; }
+  #readycard { background: #111827; border: 1px solid #374151;
+    border-radius: 14px; padding: 20px; max-width: 340px; }
+  #readycard h2 { margin: 0 0 8px; font-size: 20px;
+    color: #6ee7b7; }
+  #readycard p { color: #cbd5e1; font-size: 15px; }
+  /* end-confirmation dialog */
+  #confirmwrap { position: absolute; inset: 0; z-index: 20;
+    background: #000a; display: flex; align-items: center;
+    justify-content: center; padding: 24px; }
+  #confirmwrap[hidden] { display: none; }  /* author display:flex
+    must not defeat the hidden attribute (and block taps) */
+  #confirmdlg { background: #111827; border: 1px solid #4b5563;
+    border-radius: 14px; padding: 18px; max-width: 340px;
+    width: 100%; }
+  #confirmdlg h2 { margin: 0 0 8px; font-size: 18px; }
+  #confirmdlg p { color: #cbd5e1; font-size: 14.5px; }
+  .ghostbtn { display: block; width: 100%; padding: 13px;
+    font: inherit; font-weight: 700; color: #e5e7eb;
+    background: transparent; border: 1px solid #4b5563;
+    border-radius: 10px; margin-top: 10px; }
+  .dangerbtn { display: block; width: 100%; padding: 13px;
+    font: inherit; font-weight: 800; color: #fff;
+    background: #b91c1c; border: 0; border-radius: 10px;
+    margin-top: 10px; }
+
+  /* survey */
+  fieldset.q { border: 1px solid #374151; border-radius: 10px;
+    margin: 0 0 14px; padding: 12px; }
+  fieldset.q.q-invalid { border-color: #f87171;
+    background: #7f1d1d22; }
+  legend { font-size: 15px; font-weight: 600; padding: 0 6px; }
+  .scale { display: flex; justify-content: space-between; gap: 4px;
+    margin-top: 8px; }
+  .scale label { flex: 1; text-align: center; }
+  .scale input { width: 20px; height: 20px; }
+  .scale span { display: block; font-size: 12px; color: #9ca3af; }
+  .anchors { display: flex; justify-content: space-between;
+    font-size: 11.5px; color: #6b7280; margin-top: 3px; }
+  .vsummary { display: none; background: #7f1d1d; color: #fecaca;
+    border: 1px solid #ef4444; border-radius: 10px; padding: 12px 14px;
+    margin: 0 0 14px; font-size: 15px; }
+  .vsummary.show { display: block; }
+  .vsummary ul { margin: 6px 0 0 18px; padding: 0; }
+  .qerr { display: none; color: #fca5a5; font-size: 13.5px;
+    margin-top: 6px; }
+  .q-invalid .qerr { display: block; }
+  textarea { width: 100%; min-height: 110px; font: inherit;
+    font-size: 15px; color: #e5e7eb; background: #0b0f14;
+    border: 1px solid #4b5563; border-radius: 8px; padding: 10px; }
+  .methodrow { display: flex; gap: 10px; margin: 10px 0; }
+  .methodrow button { flex: 1; padding: 12px; font: inherit;
+    font-weight: 700; border-radius: 10px; border: 2px solid #4b5563;
+    background: #111827; color: #e5e7eb; }
+  .methodrow button.active { border-color: #6ee7b7; color: #6ee7b7; }
+  .recrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .recrow button { padding: 11px 14px; font: inherit; font-weight: 700;
+    border-radius: 9px; border: 1px solid #4b5563; background: #111827;
+    color: #e5e7eb; }
+  .recrow button:disabled { color: #4b5563; }
+  #rectime { font-weight: 800; color: #f87171; }
+  .privnote { background: #1f2937; border-radius: 8px; padding: 10px;
+    font-size: 13.5px; color: #fbbf24; margin: 8px 0; }
+  audio { width: 100%; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+
+<!-- 1. participant information + consent (v3, Detective Eyes identity) -->
+<div class="screen scr-banner" id="notice">
+  <h1>Detective Eyes</h1>
+  <p class="subtitle">An evolving detective story shaped by your
+  surroundings</p>
+  <p>As you move your phone, details captured by the rear camera become
+  clues in an evolving fictional story. Detective Eyes may imaginatively
+  connect visible traces, but it is not intended to provide a factual
+  description of your surroundings.</p>
+  <p>This task is part of an approved <b>University of Tokyo</b>
+  research programme.</p>
+  <div class="card">
+    <h2>What is recorded</h2>
+    <p>With your permission, your device's <b>rear camera view is
+    recorded as video (without any audio)</b> while you explore.
+    The <b>sampled camera images</b> that Detective Eyes uses
+    are also retained. Recording <b>begins with the guided scan and
+    ends before the survey</b>.</p>
+    <p>These recordings are used to study how the generated narration
+    relates to your visible surroundings, where the camera was
+    pointed, scene changes and transitions, and system failures.</p>
+    <h2>How your data are handled</h2>
+    <p>Recordings, sampled images, the generated story text, its
+    internal narrative state, interaction and timing logs (e.g. your
+    selected reading pace), your survey answers, and any optional
+    voice feedback are stored under a <b>coded identifier</b>.
+    Recruitment-platform identifiers (e.g. Prolific IDs) are stored
+    <b>separately</b> from these research records.</p>
+    <p>Data are kept in restricted University research storage for
+    the retention period of the approved protocol. Identifiable
+    recordings will <b>not</b> be released publicly.</p>
+    <p>Participation is voluntary. If you do not consent to the
+    video and image retention described above, please do not
+    continue. Withdrawal instructions and their limitations follow
+    the approved umbrella protocol.</p>
+    <p>At the end you may <b>optionally record a short voice
+    response</b> instead of typing; the microphone is only requested
+    if you choose to record, after the camera has stopped.</p>
+  </div>
+  <label class="chk"><input type="checkbox" id="consentbox">
+    I have read the information above and agree to take part in this
+    research task.</label>
+  <label class="chk"><input type="checkbox" id="recconsentbox">
+    I agree that the rear-camera video and sampled camera images
+    described above may be recorded, retained, and analyzed for this
+    research.</label>
+  <button class="cta" id="consentbtn" disabled>Continue</button>
+</div>
+
+<!-- 1b. safe-recording instructions (before the camera starts) -->
+<div class="screen scr-banner" id="safety" hidden>
+  <h1>Before the camera starts</h1>
+  <p>Please choose a <b>safe, comfortable place</b> and avoid
+  deliberately pointing the camera at:</p>
+  <ul>
+    <li>recognizable <b>faces</b>, or <b>minors</b>;</li>
+    <li>private <b>documents or screens</b>;</li>
+    <li><b>addresses, ID cards, payment details, passwords</b>;</li>
+    <li>bathrooms, other people's bedrooms, or other sensitive
+    spaces.</li>
+  </ul>
+  <p>When you continue, the camera will start and the video
+  recording will begin with the guided scan.</p>
+  <button class="cta" id="safetybtn">Start the camera</button>
+</div>
+
+<!-- 1c. incompatible-browser stop (before the research task) -->
+<div class="screen scr-banner" id="compat" hidden>
+  <h1>This browser cannot run the study</h1>
+  <p id="compatmsg">Reliable camera video recording
+  (<code>MediaRecorder</code>) is not supported by this browser, and
+  the required session recording cannot be made. Please use a recent
+  mobile Chrome, Firefox, or Safari.</p>
+</div>
+
+<!-- 2/3. camera + guided scan + 5. exploration -->
+<div class="screen" id="stagewrap" hidden>
+  <div id="stage">
+    <video id="cam" autoplay playsinline muted></video>
+    <div class="stagetop" id="scantop" hidden>
+      <div id="scanhint">Slowly look around — pan your camera across
+        your surroundings.</div>
+      <div id="scanbar"><div id="scanfill"></div></div>
+    </div>
+    <!-- INDEPENDENT top controls with independent phase visibility.
+         #mainprogress (formal exploration ONLY): a thin, NON-numerical
+         filling bar spanning the top usable width — no count, %, or
+         countdown is shown; accessible progressbar semantics only.
+         #stopbar (whenever the camera task is active): the Stop /
+         withdrawal control at a stable top-left position. -->
+    <div id="mainprogress" hidden>
+      <div id="progressbar" role="progressbar" aria-valuemin="0"
+           aria-valuemax="15" aria-valuenow="0"
+           aria-label="Exploration progress">
+        <div id="progressfill"></div>
+      </div>
+    </div>
+    <!-- accessible phase announcements (screen-reader only) -->
+<div id="srstatus" role="status" aria-live="polite"
+     class="sronly"></div>
+<div id="stopbar" hidden>
+      <button id="stopbtn">Stop participation</button>
+    </div>
+    <!-- FIXED formal guided scan (after the explicit Begin): clear
+         movement guidance + a subtle non-numerical filling bar. No
+         seconds, percentages, frame counts, or technical text. -->
+    <div class="stagetop" id="formalscantop" hidden>
+      <div id="formalscanhint">Slowly look around your
+        surroundings</div>
+      <div id="formalscansub">Try to include different objects or
+        parts of the space.</div>
+      <div id="formalscanbar"><div id="formalscanfill"></div></div>
+    </div>
+    <!-- story initialization status -->
+    <div id="buildingnote" role="status" hidden>Building your
+      story&hellip;</div>
+    <!-- calibration initialization status (same overlay pattern) -->
+    <div id="calibnote" role="status" hidden>Detective Eyes is
+      preparing a story from your initial scan&hellip;</div>
+    <!-- saving-pace indicator: lets the in-flight update display -->
+    <div id="pausingnote" role="status" hidden>Saving your
+      pace&hellip;</div>
+    <!-- ready-to-start screen over the paused experience -->
+    <div id="readyscreen" hidden>
+      <div id="readycard" role="document">
+        <h2 id="readyhead" tabindex="-1">Your preferred pace has been
+          saved</h2>
+        <p>When you are ready, tap <b>Begin Exploration</b>. Then
+        slowly move your phone to look around your surroundings while
+        Detective&nbsp;Eyes prepares a new story.</p>
+        <button class="cta" id="beginbtn">Begin Exploration</button>
+      </div>
+    </div>
+    <!-- stop-participation confirmation -->
+    <div id="confirmwrap" hidden>
+      <div id="confirmdlg" role="alertdialog" aria-modal="true"
+           aria-labelledby="confirmtitle" aria-describedby="confirmtext">
+        <h2 id="confirmtitle">Stop participating?</h2>
+        <p id="confirmtext">Your camera and the research task will
+        stop. This session will not count as a completed study
+        session.</p>
+        <button id="confirmcontinue" class="ghostbtn">Continue the
+          task</button>
+        <button id="confirmend" class="dangerbtn">Stop
+          participation</button>
+      </div>
+    </div>
+    <div id="storybox" hidden>
+      <div id="paceinstruction">Read the passage below, then use
+        &minus; or + until it stays on screen long enough for you to
+        read comfortably. A passage may occasionally remain longer
+        while the next one is prepared.</div>
+      <div id="darknote" role="status" hidden>The camera view is too
+        dark. Point it toward a visible area and the story will
+        continue automatically.</div>
+      <div id="story" aria-live="polite"></div>
+      <div id="pacewrap">
+        <div id="pacebar">
+          <button class="pacebtn" id="slower"
+                  aria-label="Slower pace">&minus;<small>Slower</small>
+          </button>
+          <div id="pacelabel">
+            <div id="pacename">Balanced</div>
+            <div id="paceint">at least 6 seconds</div>
+          </div>
+          <button class="pacebtn" id="faster"
+                  aria-label="Faster pace">+<small>Faster</small>
+          </button>
+        </div>
+        <button id="savepace">Save pace</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9b. finalization progress (replaces the camera view on End) -->
+<div class="screen scr-banner" id="finishing" hidden>
+  <h1>Finishing and securely saving your exploration&hellip;</h1>
+  <p>Please keep this page open for a moment.</p>
+  <div class="card" id="finisherr" hidden>
+    <p><b>Something went wrong while saving your session.</b> Your
+    exploration data is safe on this device's session — please try
+    again.</p>
+    <button class="cta" id="finishretry">Try again</button>
+  </div>
+</div>
+
+
+
+<!-- 10. survey -->
+<div class="screen" id="survey" hidden>
+  <h1 id="surveyhead" tabindex="-1">Exploration complete</h1>
+  <p id="surveyintro">Please tell us about your experience.</p>
+  <div class="vsummary" id="vs" role="alert" tabindex="-1"></div>
+  <form id="surveyform" novalidate>
+    <div id="likerts"></div>
+    <fieldset class="q" id="openq">
+      <legend>Please describe one or two moments from your
+      exploration. When did your surroundings seem to shape the
+      story, and what felt enjoyable, surprising, confusing, or
+      disconnected?</legend>
+      <div class="methodrow">
+        <button type="button" id="typebtn">Type my response</button>
+        <button type="button" id="recbtn">Record my response</button>
+      </div>
+      <div id="typedwrap" hidden>
+        <textarea id="opentext"
+          aria-label="Your typed response"></textarea>
+      </div>
+      <div id="recwrap" hidden>
+        <div class="privnote">Aim for roughly 30&ndash;90 seconds —
+        shorter is fine. <b>Please do not say your name or other
+        private identifying information.</b></div>
+        <div class="recrow">
+          <button type="button" id="recstart">&#9679; Record</button>
+          <button type="button" id="recstop" disabled>&#9632; Stop</button>
+          <span id="rectime" hidden>0:00</span>
+        </div>
+        <audio id="playback" controls hidden></audio>
+        <div class="recrow">
+          <button type="button" id="recdelete" hidden>Delete</button>
+          <button type="button" id="recagain" hidden>Re-record</button>
+        </div>
+      </div>
+      <span class="qerr" id="err-open"></span>
+    </fieldset>
+    <button class="cta" id="surveybtn" type="submit">Submit</button>
+  </form>
+</div>
+
+<!-- 10a. technical-failure path (safety ceiling / cannot complete) -->
+<div class="screen scr-banner" id="techfail" hidden>
+  <h1>We could not finish your exploration</h1>
+  <p>A technical problem prevented the exploration from completing.
+  This is not your fault, and this session will not be recorded as a
+  completed study session.</p>
+  <p>Your camera has stopped. You may close this page — the
+  researcher will follow up if needed.</p>
+</div>
+
+<!-- 10b. stopped participation (withdrawal) -->
+<!-- 10c. completion could not be verified (responses ARE saved) -->
+<div class="screen scr-banner" id="compfail" hidden>
+  <h1>Your responses were saved</h1>
+  <p>Automatic completion could not be verified for this session.
+  Please return the study on Prolific and contact the researcher —
+  your responses have been saved.</p>
+</div>
+
+<div class="screen scr-banner" id="withdrawnscreen" hidden>
+  <h1>You have stopped participating</h1>
+  <p>The camera and the research task have stopped, and this session
+  will not count as a completed study session. Your uploaded data are
+  handled according to the approved research protocol.</p>
+  <p>You may now close this page.</p>
+</div>
+
+<!-- 10c. the study link is missing valid participation details -->
+<!-- 10b. temporary capacity (shown BEFORE any study data exists: no
+     session, no recording, no answers, and nothing stored while a
+     participant waits here) -->
+<div class="screen scr-banner" id="capacity" hidden>
+  <h1 id="capacityhead" tabindex="-1">One moment, please</h1>
+  <p>Another participant is currently using the live story system.
+  Please keep this page open and the study will check again
+  automatically. You may return the study on Prolific if you prefer
+  not to wait.</p>
+  <p id="capacitystatus" role="status" aria-live="polite"></p>
+  <button id="capacityretry">Check again</button>
+</div>
+
+<div class="screen scr-banner" id="linkerr" hidden>
+  <h1>This study link is incomplete</h1>
+  <p id="linkerrtext"></p>
+  <p>Please return to the recruitment site and open the study using the
+  link shown there.</p>
+</div>
+
+<!-- 11. completion (no update count, duration, or technical details;
+     the session records carry those separately) -->
+<div class="screen" id="done" hidden>
+  <h1>Exploration complete — thank you!</h1>
+  <p>Your response was submitted successfully.</p>
+  <div class="card">
+    <p id="donesession"></p>
+    <p id="donepace"></p>
+  </div>
+  <!-- shown only when the server confirms a genuinely completed
+       recruited submission -->
+  <a id="returnlink" class="cta" hidden href="#">Return to the study
+    site to complete your submission</a>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CONSENT_VERSION = "part2-consent-v3-2026-07-30-detective-eyes";
+/* participant access token (?k=...) — persisted so reload recovery
+   keeps working if the query string is lost */
+const TOKEN = new URLSearchParams(location.search).get("k")
+  || sessionStorage.getItem("part2_k") || "";
+if (TOKEN) sessionStorage.setItem("part2_k", TOKEN);
+function withTok(path) {
+  return path + (path.includes("?") ? "&" : "?") +
+    "k=" + encodeURIComponent(TOKEN);
+}
+/* Recruitment-platform parameters are read from the study link and
+   forwarded ONLY when starting a session. They are never stored in the
+   browser and never shown on screen; the server keeps them in a
+   separate restricted mapping and uses them solely to recognise a
+   returning submission. Outside a recruited run these are simply
+   absent. */
+function recruitQuery() {
+  const q = new URLSearchParams(location.search);
+  const parts = [];
+  for (const name of ["PROLIFIC_PID", "STUDY_ID", "SESSION_ID"]) {
+    const v = q.get(name);
+    if (v) parts.push(name + "=" + encodeURIComponent(v));
+  }
+  return parts.length ? "?" + parts.join("&") : "";
+}
+const ORDER = ["quick", "balanced", "relaxed"];
+/* internal enums stay quick/balanced/relaxed; PARTICIPANT-FACING labels
+   describe the MINIMUM reading (display/dwell) duration, never a
+   promised cadence: Faster = at least 4 s, Balanced = 6 s, Slower = 8 s.
+   The actual gap between passages is max(this minimum, generation
+   readiness). */
+const NAMES = { quick: "Faster", balanced: "Balanced",
+                relaxed: "Slower" };
+let TEMPOS = { quick: 4000, balanced: 6000, relaxed: 8000 };
+const SCAN_SECONDS = 9;          /* guided 8-10 s scan */
+const JPEG_W = 960, JPEG_Q = 0.8;
+const LIKERT_ITEMS = [
+  ["q1", "I enjoyed exploring my surroundings with the narration."],
+  ["q2", "The narration made my surroundings feel more interesting."],
+  ["q3", "I noticed details that I would normally overlook."],
+  ["q4", "The developing story felt coherent."],
+  ["q5", "The narration remained meaningfully connected to my " +
+         "surroundings."],
+  ["q6", "Where I pointed the camera meaningfully influenced the " +
+         "story."],
+  ["q7", "I could comfortably look around and read at my saved pace."],
+  ["q8", "I would like to try the system in another place."],
+];
+
+let SID = null, stream = null, running = false;
+let paceIdx = 1, paceSaved = false, accepted = 0;
+let lastDisplayAt = 0, exploring = false;
+let currentText = "";
+const dbg = { displays: [], requests: [] };   /* for automated tests */
+window.__part2 = dbg;
+
+function show(id) {
+  for (const s of ["notice", "safety", "compat", "stagewrap",
+                   "finishing", "techfail",
+                   "withdrawnscreen", "survey", "done",
+                   "linkerr", "capacity", "compfail"]) {
+    $(s).hidden = (s !== id);
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function api(path, body, raw) {
+  const opts = { method: "POST" };
+  if (raw !== undefined) { opts.body = raw; }
+  else if (body !== undefined) {
+    opts.body = JSON.stringify(body);
+    opts.headers = { "Content-Type": "application/json" };
+  }
+  const r = await fetch(withTok(path), opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || r.status);
+               e.status = r.status; e.payload = j; throw e; }
+  return j;
+}
+function postEvent(obj) {
+  if (!SID) return;
+  fetch(withTok(`/api/part2/event?session=${SID}`), { method: "POST",
+    body: JSON.stringify(obj),
+    headers: { "Content-Type": "application/json" } }).catch(() => {});
+}
+
+/* ── camera ─────────────────────────────────────────────────────── */
+async function startCamera() {
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: "environment" },
+             width: { ideal: 1280 } },
+    audio: false,
+  });
+  $("cam").srcObject = stream;
+  await new Promise(res => {
+    if ($("cam").readyState >= 2) return res();
+    $("cam").onloadedmetadata = () => res();
+  });
+}
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); }
+  stream = null;
+  $("cam").srcObject = null;
+  postEvent({ type: "camera_stopped" });
+}
+function captureBlob() {
+  return new Promise(res => {
+    const v = $("cam");
+    const w = JPEG_W, h = Math.round(
+      JPEG_W * (v.videoHeight || 720) / (v.videoWidth || 1280));
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").drawImage(v, 0, 0, w, h);
+    c.toBlob(b => res(b), "image/jpeg", JPEG_Q);
+  });
+}
+
+/* ── dark-view guidance (participant-safe, NON-modal) ───────────────
+   Shown ONLY after the server judged a submitted frame obviously
+   unusable (HTTP 422 input_unusable — e.g. a covered lens), never
+   from any local movement/diversity judgment. While it is visible the
+   client re-checks the view LOCALLY at a bounded interval (no server
+   traffic, no tight loop) and the story resumes automatically. The
+   check is per-frame brightness/contrast only — identical in spirit to
+   the server's obvious-unusable bounds — so a static scene or a plain
+   but visibly lit wall can NEVER trigger or prolong the guidance. */
+let darkNoteShown = false;
+function showDarkNote() {
+  if (darkNoteShown) return;
+  darkNoteShown = true;
+  $("darknote").hidden = false;
+  announce("The camera view is too dark. Point it toward a visible "
+           + "area and the story will continue automatically.");
+}
+function hideDarkNote() {
+  if (!darkNoteShown) return;
+  darkNoteShown = false;
+  $("darknote").hidden = true;
+}
+function localViewStats() {
+  const v = $("cam");
+  if (!v || !v.videoWidth) return null;
+  const c = document.createElement("canvas");
+  c.width = 48; c.height = 36;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(v, 0, 0, 48, 36);
+  const d = ctx.getImageData(0, 0, 48, 36).data;
+  let sum = 0, sum2 = 0;
+  const n = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    sum += y; sum2 += y * y;
+  }
+  const mean = sum / n;
+  const rms = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+  return { mean, rms };
+}
+function localViewLooksUsable() {
+  /* slightly ABOVE the server's obvious-unusable bounds so a frame we
+     resume with is very likely to pass; still far below anything a
+     functioning camera pointed at a lit scene produces */
+  const s = localViewStats();
+  if (!s) return false;
+  return s.mean >= 6 && s.rms >= 1.5;
+}
+async function waitForUsableView(retryMs, activeFn) {
+  showDarkNote();
+  const step = Math.max(1000, retryMs || 2500);
+  while (stream && activeFn()) {
+    await sleep(step);               /* bounded recheck, no tight loop */
+    if (!stream || !activeFn()) break;
+    if (localViewLooksUsable()) break;
+  }
+  hideDarkNote();
+}
+
+/* ── camera-video recording (chunked, NO audio) ─────────────────────
+   The camera stream is video-only (getUserMedia audio:false), so the
+   recording can contain no audio track. Chunks upload DURING the
+   experience; the newest chunk is held back until a successor exists
+   (or the recorder stops) so the true last chunk carries final=1. */
+const REC_MIME_CANDIDATES = [
+  "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm",
+  "video/mp4;codecs=avc1", "video/mp4",
+];
+function pickRecMime() {
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) {
+    return null;
+  }
+  for (const m of REC_MIME_CANDIDATES) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; }
+    catch (e) { /* try next */ }
+  }
+  return null;
+}
+let camRecorder = null, recSeg = 1, recChunkN = 0, recMime = null;
+let recQueue = [], recStopped = false, recSending = false;
+let recLastTs = 0, recFlushResolve = null;
+
+async function recSendLoop() {
+  if (recSending) return;
+  recSending = true;
+  while (recQueue.length > (recStopped ? 0 : 1)) {
+    const c = recQueue[0];
+    const isFinal = recStopped && recQueue.length === 1;
+    let ok = false;
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      try {
+        await api(`/api/part2/rec_chunk?session=${SID}` +
+          `&seg=${c.seg}&n=${c.n}&final=${isFinal ? 1 : 0}` +
+          `&mime=${encodeURIComponent(recMime || "")}` +
+          `&t_start=${c.tStart}&t_end=${c.tEnd}`, undefined, c.blob);
+        ok = true;
+      } catch (e) {
+        if (e.status === 200 || (e.payload
+            && e.payload.duplicate)) { ok = true; break; }
+        await sleep(500 * (attempt + 1));
+      }
+    }
+    if (!ok) { postEvent({ type: "rec_chunk_fail", seg: c.seg,
+                           n: c.n }); }
+    recQueue.shift();
+  }
+  recSending = false;
+  if (recStopped && recQueue.length === 0 && recFlushResolve) {
+    recFlushResolve(); recFlushResolve = null;
+  }
+}
+function startRecording(segment) {
+  recMime = pickRecMime();
+  if (!recMime || !stream) return false;
+  recSeg = segment; recChunkN = 0; recStopped = false;
+  recLastTs = Date.now();
+  camRecorder = new MediaRecorder(stream, {
+    mimeType: recMime, videoBitsPerSecond: 2500000 });
+  camRecorder.ondataavailable = e => {
+    if (!e.data || !e.data.size) return;
+    const now = Date.now();
+    recQueue.push({ seg: recSeg, n: recChunkN++, blob: e.data,
+                    tStart: recLastTs, tEnd: now });
+    recLastTs = now;
+    recSendLoop();
+  };
+  camRecorder.onstop = () => {
+    recStopped = true;
+    recSendLoop();
+  };
+  camRecorder.start(3000);      /* 3 s chunk timeslice */
+  postEvent({ type: "rec_start", segment: recSeg, mime: recMime });
+  return true;
+}
+function stopRecordingAndFlush() {
+  return new Promise(resolve => {
+    if (!camRecorder || camRecorder.state === "inactive") {
+      recStopped = true;
+      if (recQueue.length === 0) { resolve(); return; }
+      recFlushResolve = resolve; recSendLoop(); return;
+    }
+    recFlushResolve = resolve;
+    postEvent({ type: "rec_stop" });
+    camRecorder.stop();
+  });
+}
+
+/* ── consent -> safety -> camera+recording -> guided scan ─────────── */
+function consentGate() {
+  $("consentbtn").disabled =
+    !($("consentbox").checked && $("recconsentbox").checked);
+}
+$("consentbox").onchange = consentGate;
+$("recconsentbox").onchange = consentGate;
+async function attemptStart() {
+  const j = await api("/api/part2/start" + recruitQuery(), {
+    consent: { agreed: true, recording_agreed: true,
+               version: CONSENT_VERSION } });
+  SID = j.session; TEMPOS = j.tempos;
+  sessionStorage.setItem("part2_sid", SID);
+  if (j.already_completed) {
+    /* this submission already finished: go straight to completion */
+    completionUrl = j.completion_url || null;
+    showCompletion(); applyPhaseControls("done"); show("done");
+    return;
+  }
+  if (j.resumed && j.phase && j.phase !== "scan") {
+    /* a session already in progress: restore its true phase rather
+       than restarting the guided scan (which would be refused) */
+    const ok = await tryResume();
+    if (ok) return;
+  }
+  show("safety");
+}
+function handleStartError(e) {
+  if (e.payload && e.payload.identity_invalid) {
+    $("linkerrtext").textContent = e.payload.error;
+    show("linkerr");
+    return;
+  }
+  alert("Could not start: " + e.message);
+  consentGate();
+}
+
+/* ── temporary capacity: one participant at a time ─────────────────
+   Shown BEFORE any study data exists. While this screen is visible
+   the page has no session; it stores nothing, records nothing, and
+   causes no story work — it only polls a tiny availability check at
+   a bounded interval and retries entry automatically. */
+let capacityTimer = null;
+function enterCapacityWait(retryMs) {
+  applyPhaseControls("");            /* no stop bar, no progress */
+  show("capacity");
+  $("capacitystatus").textContent = "";
+  $("capacityhead").focus();
+  announce("Another participant is currently using the live story "
+           + "system. Please keep this page open and the study will "
+           + "check again automatically.");
+  scheduleCapacityCheck(Math.max(5000, retryMs || 15000));
+}
+function scheduleCapacityCheck(ms) {
+  if (capacityTimer) clearTimeout(capacityTimer);
+  capacityTimer = setTimeout(() => capacityCheck(false), ms);
+}
+async function capacityCheck(manual) {
+  if (capacityTimer) { clearTimeout(capacityTimer);
+                       capacityTimer = null; }
+  let free = false;
+  try {
+    const r = await fetch(withTok("/api/part2/capacity"));
+    const j = await r.json().catch(() => ({}));
+    free = j.available === true;
+  } catch (e) { /* transient network problem: keep waiting */ }
+  if (free) {
+    try { await attemptStart(); return; }
+    catch (e) {
+      if (!(e.status === 503 && e.payload
+            && e.payload.capacity_busy)) {
+        handleStartError(e);
+        return;
+      }
+      /* someone else was admitted first: keep waiting calmly */
+    }
+  }
+  if (manual) {
+    $("capacitystatus").textContent =
+      "Still busy — this page keeps checking automatically.";
+  }
+  scheduleCapacityCheck(15000);      /* bounded, fixed interval */
+}
+$("capacityretry").onclick = () => capacityCheck(true);
+
+$("consentbtn").onclick = async () => {
+  $("consentbtn").disabled = true;
+  /* the required session recording must be possible BEFORE the
+     research task begins */
+  if (!pickRecMime()) { show("compat"); return; }
+  try {
+    await attemptStart();
+  } catch (e) {
+    if (e.status === 503 && e.payload && e.payload.capacity_busy) {
+      enterCapacityWait(e.payload.retry_ms);
+      return;
+    }
+    handleStartError(e);
+  }
+};
+$("safetybtn").onclick = async () => {
+  $("safetybtn").disabled = true;
+  try {
+    await startCamera();
+    if (!startRecording(1)) { show("compat"); return; }
+    show("stagewrap");
+    await guidedScan();
+  } catch (e) {
+    alert("Could not start the camera: " + e.message +
+          (e.name === "NotAllowedError"
+           ? " (camera permission is required)" : ""));
+    $("safetybtn").disabled = false;
+  }
+};
+
+async function guidedScan() {
+  try {
+    $("scantop").hidden = false;
+    applyPhaseControls("scan");      /* guided scan: Stop on, no bar */
+    const capturesAt = [1500, 4500, 7500];
+    const t0 = performance.now();
+    let captured = 0, okScans = 0;
+    while (performance.now() - t0 < SCAN_SECONDS * 1000) {
+      const el = performance.now() - t0;
+      $("scanfill").style.width =
+        Math.min(100, el / (SCAN_SECONDS * 10)) + "%";
+      if (captured < capturesAt.length && el >= capturesAt[captured]) {
+        captured += 1;
+        const blob = await captureBlob();
+        try {
+          await api(`/api/part2/scan?session=${SID}`, undefined, blob);
+          okScans += 1;
+          hideDarkNote();
+        } catch (err) {
+          /* an obviously unusable frame (e.g. covered lens) is judged
+             locally by the server BEFORE any story work: guide gently
+             and keep scanning — later slots (or the recovery below)
+             still land. Anything else keeps the original handling. */
+          if (!(err.status === 422 && err.payload
+                && err.payload.input_unusable)) { throw err; }
+          showDarkNote();
+        }
+        $("scanhint").textContent = captured < 3
+          ? "Keep panning slowly…"
+          : "Almost done — hold steady.";
+      }
+      await sleep(90);
+    }
+    /* some sampled frames were unusable (e.g. covered lens): the
+       initialization needs three accepted frames, so top up here —
+       automatically, with a bounded local recheck, Stop available,
+       and no error dialog. */
+    while (okScans < capturesAt.length && stream) {
+      await waitForUsableView(2500, () => true);
+      if (!stream) return;
+      const blob = await captureBlob();
+      try {
+        await api(`/api/part2/scan?session=${SID}`, undefined, blob);
+        okScans += 1;
+      } catch (err) {
+        if (!(err.status === 422 && err.payload
+              && err.payload.input_unusable)) { throw err; }
+      }
+    }
+    hideDarkNote();
+    if (!stream) return;             /* withdrawn during the scan */
+    $("scantop").hidden = true;
+    /* stay ON the camera stage during initialization so Stop
+       participation remains available while recording continues */
+    $("calibnote").hidden = false;
+    applyPhaseControls("scan");      /* Stop on, no bar */
+    announce("Detective Eyes is preparing a story from your initial "
+             + "scan.");
+    const initT0 = performance.now();
+    const first = await api(`/api/part2/init?session=${SID}`);
+    const initMs = Math.round(performance.now() - initT0);
+    $("calibnote").hidden = true;
+    $("storybox").hidden = false;
+    applyPhaseControls("explore");   /* calibration: Stop on, no bar */
+    beginExploration(first, initMs);
+  } catch (e) {
+    if (e && e.status === 409 && e.payload
+        && e.payload.technical_failure) {
+      return technicalFailure();
+    }
+    /* never strand the participant on the camera stage */
+    alert("Something went wrong while reading your surroundings — " +
+          "restarting the prototype.");
+    sessionStorage.removeItem("part2_sid");
+    stopCamera();
+    location.reload();
+  }
+}
+
+/* ── the LATENCY-AWARE unified-tempo self-scheduling loop ───────────
+   For a sentence displayed at D_i with target tempo T and estimated
+   end-to-end latency L̂ (median of the last <=3 complete live-tick
+   latencies, seeded by the initialization latency — no extra calls):
+     - desired next display time is D_i + T;
+     - wait max(0, T - L̂), THEN capture the newest frame and request;
+     - a result arriving early is held until D_i + T (current sentence
+       retained); a late result displays immediately;
+     - the next cycle re-anchors to the ACTUAL display time.
+   So scene-narration age (capture_to_display_ms) is dominated by real
+   inference latency — never by the full 4/6/8-second dwell. Exactly
+   one request in flight; no queue beyond the single next result. */
+let estLatency = 800;              /* refined below; ms */
+const latSamples = [];
+function noteLatency(ms) {
+  latSamples.push(ms);
+  if (latSamples.length > 3) latSamples.shift();
+  const s = [...latSamples].sort((a, b) => a - b);
+  estLatency = s[Math.floor(s.length / 2)];
+}
+let displayedCount = 0;            /* updates the participant SAW */
+/* set SYNCHRONOUSLY the instant Save is pressed, before any await, so
+   a calibration response that is already in flight can never render */
+let calibrationLocked = false;
+let inFlightOrHolding = false;     /* capture -> actually displayed */
+
+/* ── the explicit-Begin, fixed-round, auto-ending flow ───────────
+   Save pace PAUSES generation cleanly (an in-flight update is allowed
+   to display, then no new frame is captured). An explicit Begin starts
+   a fresh server-authoritative story lane; the task ends automatically
+   after exactly 15 displayed passages and the final dwell, into
+   finalization + survey. The only participant control during the task
+   is a withdrawal button. */
+let MAIN_TARGET = 15;
+let mainInterval = 6000;    /* minimum passage-display duration (ms) */
+let mainRounds = 0;                /* rounds the participant SAW */
+let mainRunning = false, mainStarted = false;
+let mainConfirmPending = 0;        /* last displayed round, unconfirmed */
+let mainLastDisplayAt = 0;
+
+function setRoundProgress(n) {
+  /* NON-NUMERICAL participant display: a filling bar ONLY — no count,
+     percentage, countdown, or text. The underlying aria value stays
+     numeric for screen-reader semantics (server-authoritative displayed
+     formal rounds). */
+  const bar = $("progressbar");
+  bar.setAttribute("aria-valuemax", String(MAIN_TARGET));
+  bar.setAttribute("aria-valuenow", String(n));
+  $("progressfill").style.width =
+    Math.min(100, 100 * n / MAIN_TARGET) + "%";
+}
+
+/* ── single source of truth for the two top controls ──────────────
+   Visibility is derived ONLY from the server-authoritative phase, so a
+   stale client variable can never reveal formal progress during
+   calibration. Progress belongs to the formal exploration alone; Stop
+   is available whenever the camera research task is active. Called on
+   every phase entry, every transition, and every resume path. */
+function mainRunningAllowed() {
+  /* false once the participant has withdrawn (camera stopped) */
+  return stream !== null;
+}
+function announce(msg) {
+  const el = $("srstatus");
+  if (el) { el.textContent = ""; setTimeout(() => {
+    el.textContent = msg; }, 30); }
+}
+function setHidden(id, hide) {
+  const el = $(id);
+  if (!el) return;
+  if (hide) el.setAttribute("hidden", "");
+  else el.removeAttribute("hidden");
+}
+function applyPhaseControls(phase) {
+  const cameraActive = (phase === "scan" || phase === "explore"
+    || phase === "ready_to_start" || phase === "formal_scan"
+    || phase === "formal_init" || phase === "main_exploration");
+  setHidden("stopbar", !cameraActive);            // withdrawal control
+  setHidden("mainprogress", phase !== "main_exploration");
+}
+
+/* Participant completion: the session id and (if saved) the reading
+   pace ONLY. Never a calibration/formal/total update count, duration,
+   or any technical detail — the session records carry those. */
+let completionUrl = null;
+function showCompletion() {
+  $("donesession").textContent = `Session: ${SID}`;
+  $("donepace").textContent = paceSaved
+    ? `Saved reading pace: ${NAMES[ORDER[paceIdx]]}` : "";
+  /* the return link appears ONLY when the server validated and
+     persisted a genuine completion for a recruited submission */
+  const link = $("returnlink");
+  if (completionUrl) { link.href = completionUrl;
+                       link.hidden = false; }
+  else { link.removeAttribute("href"); link.hidden = true; }
+}
+
+/* ── the FORMAL exploration: a fixed number of DISPLAYED passages ──
+   Save pace PAUSES calibration. Explicit Begin starts a FRESH story
+   lane on the server; the participant sees exactly MAIN_TARGET (15)
+   environment-responsive passages. Each round captures a fresh clue at
+   ~ (target - latency), generates, holds the current passage for AT
+   LEAST the selected minimum, DISPLAYS the new passage, and only THEN
+   counts the round (confirmed to the server on the next request / at
+   end). No 16th round is ever requested. */
+let mainLastDisplayEpoch = 0;      /* Date.now() of the last display */
+function displayMainRound(text, roundIndex) {
+  hideDarkNote();                 /* a display means the view is fine */
+  mainLastDisplayAt = performance.now();
+  mainLastDisplayEpoch = Date.now();      /* truthful display time */
+  const el = $("story");
+  el.textContent = text;                /* complete update, no typer */
+  el.classList.remove("reveal"); void el.offsetWidth;
+  el.classList.add("reveal");
+  mainRounds = roundIndex;
+  mainConfirmPending = roundIndex;      /* confirm on the next request */
+  setRoundProgress(roundIndex);
+  postEvent({ type: "main_display", round: roundIndex,
+              t_display: mainLastDisplayEpoch });
+}
+
+/* Duration geometry: the FIRST passage appears as soon as it is ready
+   after Begin; each subsequent passage is held for AT LEAST the
+   selected minimum before the next; the final passage is held one more
+   full minimum. The real gap between passages is
+   max(selected minimum, generation readiness), so the task lasts at
+   least MAIN_TARGET (15) minimums and longer whenever generation needs
+   more time — the participant is never promised an exact cadence or
+   total duration. */
+async function mainRoundLoop() {
+  mainRunning = true;
+  while (mainRunning && mainRounds < MAIN_TARGET) {
+    const first = (mainRounds === 0);
+    const target = first ? performance.now()
+                         : mainLastDisplayAt + mainInterval;
+    if (!first) {
+      /* hold the current sentence, then capture at ~ (target - L) */
+      const schedCapture = Math.max(mainLastDisplayAt,
+                                    target - estLatency);
+      const w = schedCapture - performance.now();
+      if (w > 0) await sleep(w);
+      if (!mainRunning) break;
+    }
+    let blob = null, tCapture = null;
+    if (stream) { blob = await captureBlob(); tCapture = Date.now(); }
+    const reqStart = performance.now();
+    const qs = "session=" + SID +
+      (mainConfirmPending
+        ? "&confirm_displayed=" + mainConfirmPending +
+          "&t_display=" + mainLastDisplayEpoch : "") +
+      "&pace=" + ORDER[paceIdx] +
+      (tCapture ? "&t_capture=" + tCapture : "") +
+      "&t_req=" + Date.now() +
+      (window.__part2_test_delay
+        ? "&test_delay_ms=" + window.__part2_test_delay : "");
+    let res = null;
+    try { res = await api("/api/part2/main_tick?" + qs, undefined,
+                          blob); }
+    catch (e) {
+      if (e.status === 409 && e.payload
+          && e.payload.technical_failure) {
+        return technicalFailure();
+      }
+      if (e.status === 422 && e.payload && e.payload.input_unusable) {
+        /* obviously unusable view (e.g. covered lens): the CURRENT
+           passage stays visible, gentle guidance appears, and the
+           story resumes automatically once the view is usable again.
+           Nothing was analyzed; the recheck is local + bounded. */
+        await waitForUsableView(e.payload.retry_ms, () => mainRunning);
+        if (!mainRunning) break;
+        /* the passage has already been visible far longer than the
+           minimum — retry right away rather than after a fresh dwell */
+        mainLastDisplayAt = performance.now() - mainInterval;
+        continue;
+      }
+      /* transient error: keep the current sentence, retry next cycle */
+      mainLastDisplayAt = performance.now();
+      continue;
+    }
+    if (res.main_complete) { break; }   /* server says 15 reached */
+    /* the first update displays immediately; later ones wait out the
+       remaining interval so scene-narration age is dominated by real
+       latency, not by the full dwell */
+    const hold = first ? 0 : (target - performance.now());
+    if (hold > 0) await sleep(hold);
+    if (!mainRunning) break;
+    displayMainRound(res.text, res.main_index);
+    noteLatency(Math.round(performance.now() - reqStart));
+  }
+  if (!mainRunning) return;
+  /* round 15 displayed: keep it visible one FULL interval, mark the
+     progress complete, THEN finalize + auto-survey (no End button) */
+  setRoundProgress(MAIN_TARGET);
+  await sleep(mainInterval);            /* final-update dwell */
+  if (!mainRunning) return;
+  await automaticEnd();
+}
+
+function technicalFailure() {
+  mainRunning = false; running = false; exploring = false;
+  applyPhaseControls("techfail");    /* participation stopped: both off */
+  stopRecordingAndFlush().finally(() => {
+    stopCamera();
+    show("techfail");    /* NOT stored as a completed 15-round run */
+  });
+}
+
+
+function display(update, cyc) {
+  /* STRICT SAVE BOUNDARY: once the participant has pressed Save, no
+     practice passage may ever appear again - including one that was
+     already in flight when they pressed it. */
+  if (calibrationLocked) return;
+  hideDarkNote();                 /* a display means the view is fine */
+  const nowMs = performance.now();
+  const interval = lastDisplayAt ? Math.round(nowMs - lastDisplayAt)
+                                 : null;
+  lastDisplayAt = nowMs;
+  currentText = update.text;
+  accepted = update.accepted;
+  displayedCount = update.accepted;
+  const el = $("story");
+  /* the COMPLETE update appears immediately (reading time starts
+     now); a 200 ms fade-in is the only reveal — no typewriter */
+  el.textContent = update.text;
+  el.classList.remove("reveal");
+  void el.offsetWidth;
+  el.classList.add("reveal");
+  const rec = {
+    tick: update.tick, t: nowMs, interval,
+    pace: cyc ? cyc.pace : null,
+    target_ms: cyc ? cyc.target : null,
+    est_ms: cyc ? Math.round(cyc.est) : null,
+    e2e_ms: cyc ? cyc.e2e : null,
+    capture_to_display_ms: (cyc && cyc.tCapture)
+      ? Math.round(nowMs - cyc.tCapture) : null,
+    req_t: cyc ? cyc.tReq : null,
+  };
+  dbg.displays.push(rec);
+  postEvent({ type: "display", tick: update.tick,
+              accepted: update.accepted,
+              t_display: Date.now(),
+              cycle_pace: rec.pace,
+              target_interval_ms: rec.target_ms,
+              estimated_latency_ms: rec.est_ms,
+              actual_e2e_ms: rec.e2e_ms,
+              display_interval_ms: interval,
+              capture_to_display_ms: rec.capture_to_display_ms,
+              t_prev_display_rel: cyc ? Math.round(cyc.dPrev) : null,
+              t_scheduled_capture_rel:
+                cyc ? Math.round(cyc.schedCapture) : null,
+              t_actual_capture_rel:
+                (cyc && cyc.tCapture) ? Math.round(cyc.tCapture)
+                                      : null,
+              t_request_start_rel:
+                cyc ? Math.round(cyc.tReq) : null,
+              t_response_rel: cyc ? Math.round(cyc.tResp) : null });
+}
+
+async function fetchNext(cyc) {
+  let blob = null;
+  /* the newest frame is captured HERE — at the scheduled request
+     time, close to the intended replacement moment — never at the
+     start of the previous sentence's dwell */
+  if (stream) {
+    blob = await captureBlob();
+    cyc.tCapture = performance.now();
+    cyc.tCaptureAbs = Date.now();
+  }
+  cyc.tReq = performance.now();
+  const qs = `session=${SID}` +
+    `&pace=${cyc.pace}&target_ms=${cyc.target}` +
+    `&est_ms=${Math.round(cyc.est)}` +
+    `&t_prev_display=${Math.round(cyc.dPrevAbs)}` +
+    `&t_sched_capture=${Math.round(cyc.schedCaptureAbs)}` +
+    (cyc.tCaptureAbs ? `&t_capture=${cyc.tCaptureAbs}` : "") +
+    `&t_req=${Date.now()}` +
+    (window.__part2_test_delay
+      ? `&test_delay_ms=${window.__part2_test_delay}` : "");
+  dbg.requests.push({ t: cyc.tReq, tick_req: accepted + 1,
+                      pace: cyc.pace });
+  const j = await api(`/api/part2/tick?${qs}`, undefined, blob);
+  cyc.tResp = performance.now();
+  return j;
+}
+
+async function tempoLoop() {
+  while (running) {
+    /* SNAPSHOT the cycle's pace: a click affects the NEXT cycle only
+       and this value is used consistently in scheduling and logs */
+    const cyc = { pace: ORDER[paceIdx], dPrev: lastDisplayAt };
+    cyc.target = TEMPOS[cyc.pace];
+    cyc.est = estLatency;
+    cyc.dPrevAbs = Date.now() - (performance.now() - cyc.dPrev);
+    const targetDisplay = cyc.dPrev + cyc.target;
+    cyc.schedCapture = Math.max(cyc.dPrev,
+                                targetDisplay - cyc.est);
+    cyc.schedCaptureAbs =
+      Date.now() + (cyc.schedCapture - performance.now());
+    const wait1 = cyc.schedCapture - performance.now();
+    if (wait1 > 0) await sleep(wait1);
+    if (!running) break;
+    /* Save pace requested while NO tick was in flight: pause here
+       WITHOUT sending a new tick (the server is now paused too, so a
+       new tick would only 409). The last displayed update stands. */
+    if (pausePending) {
+      pausePending = false; running = false;
+      onPaused && onPaused();
+      break;
+    }
+    inFlightOrHolding = true;
+    const actStart = performance.now();
+    let next = null;
+    try { next = await fetchNext(cyc); }
+    catch (e) {
+      next = null;
+      if (e.status === 409 && e.payload
+          && e.payload.technical_failure) {
+        technicalFailure();
+        return;
+      }
+      if (e.status === 422 && e.payload && e.payload.input_unusable) {
+        /* obviously unusable view during calibration: keep the
+           practice passage, guide gently, resume automatically */
+        inFlightOrHolding = false;
+        await waitForUsableView(e.payload.retry_ms, () => running);
+        if (!running) break;
+        lastDisplayAt = performance.now() - cyc.target;  /* quick retry */
+        continue;
+      }
+    }
+    if (next) {
+      cyc.e2e = Math.round(performance.now() - actStart);
+      noteLatency(cyc.e2e);
+    }
+    /* early result: retain the current sentence until D_i + T;
+       late result: fall through and display immediately */
+    const hold = targetDisplay - performance.now();
+    if (hold > 0) await sleep(hold);
+    inFlightOrHolding = false;
+    /* on a pause/withdraw the settled result is provenance only —
+       never displayed or counted (calibration loop) */
+    if (!running) { break; }
+    if (next) { display(next, cyc); }
+    else { lastDisplayAt = performance.now(); }
+    if (pausePending) {
+      /* Save pace was pressed while THIS tick was in flight: its
+         accepted update (if any) has now displayed; pause cleanly so
+         no undisplayed update is left in the main-task state. */
+      pausePending = false; running = false;
+      onPaused && onPaused();
+      break;
+    }
+  }
+  inFlightOrHolding = false;
+}
+let pausePending = false, onPaused = null;
+
+function beginExploration(firstUpdate, initMs) {
+  exploring = true; running = true;
+  if (initMs && initMs > 0) noteLatency(initMs);  /* initial estimate */
+  display(firstUpdate);
+  renderPace();
+  tempoLoop();
+}
+
+/* ── pace controls ──────────────────────────────────────────────── */
+function renderPace() {
+  const key = ORDER[paceIdx];
+  $("pacename").textContent = NAMES[key];
+  $("paceint").textContent =
+    `at least ${TEMPOS[key] / 1000} seconds`;
+  $("slower").disabled = paceIdx >= ORDER.length - 1;
+  $("faster").disabled = paceIdx <= 0;
+  $("pacewrap").style.display = paceSaved ? "none" : "";
+  /* the reading instruction is CALIBRATION-ONLY: it sits immediately
+     above the practice passage, disappears at Save, and never returns
+     on any later surface or resume path */
+  setHidden("paceinstruction", paceSaved || calibrationLocked);
+}
+async function setPace(idx) {
+  if (paceSaved) return;
+  paceIdx = Math.max(0, Math.min(ORDER.length - 1, idx));
+  renderPace();
+  try { await api(`/api/part2/pace?session=${SID}`,
+                  { pace: ORDER[paceIdx] }); } catch (e) {}
+}
+$("slower").onclick = () => setPace(paceIdx + 1);
+$("faster").onclick = () => setPace(paceIdx - 1);
+/* ── Save pace: PAUSE cleanly, then show the ready-to-start screen ── */
+$("savepace").onclick = async () => {
+  /* everything here happens BEFORE the first await: the controls lock,
+     the practice passage is removed, and the story area goes blank. */
+  calibrationLocked = true;
+  running = false; exploring = false; pausePending = true;
+  $("slower").disabled = $("faster").disabled = true;
+  $("savepace").disabled = true;
+  $("story").textContent = "";
+  $("story").classList.remove("reveal");
+  $("pacewrap").style.display = "none";
+  $("paceinstruction").hidden = true;   /* gone the instant Save lands */
+  hideDarkNote();
+  try {
+    await api(`/api/part2/save_pace?session=${SID}`,
+              { pace: ORDER[paceIdx] });
+    paceSaved = true;
+    renderPace();          /* hide pace controls; no rescan/reset */
+    /* stop scheduling at the next clean displayed-sentence boundary;
+       an in-flight update is allowed to display, then we pause. Do
+       NOT start any timer — that waits for the explicit Begin. */
+    if (inFlightOrHolding) { $("pausingnote").hidden = false; }
+    pausePending = true;
+    onPaused = () => {
+      $("pausingnote").hidden = true;
+      /* ready-to-start is an overlay OVER the paused camera/story
+         stage — reveal it directly, do not swap the whole screen */
+      $("readyscreen").hidden = false;
+      applyPhaseControls("ready_to_start");  /* Stop on, no bar */
+      announce("Your preferred pace has been saved. Tap Begin "
+               + "Exploration when you are ready.");
+      $("readyhead").focus();
+    };
+    if (!running) { onPaused(); }   /* nothing was in flight */
+  } catch (e) {
+    if (e.status === 409) {
+      /* the server already saved the pace (our response was lost on a
+         retry): proceed exactly as on success */
+      paceSaved = true;
+      renderPace();
+      $("pausingnote").hidden = true;
+      $("readyscreen").hidden = false;
+      applyPhaseControls("ready_to_start");
+      announce("Your preferred pace has been saved. Tap Begin "
+               + "Exploration when you are ready.");
+      $("readyhead").focus();
+      return;
+    }
+    alert("Could not save pace: " + e.message);
+    $("savepace").disabled = false;
+    calibrationLocked = false;
+    renderPace();
+  }
+};
+
+/* ── explicit Begin: start the FRESH 15-round formal exploration ─── */
+let beginPressed = false;
+let formalScanMs = 8000;
+$("beginbtn").onclick = async () => {
+  if (beginPressed) return;          /* double-tap idempotence */
+  beginPressed = true;
+  $("beginbtn").disabled = true;
+  try {
+    const j = await api(`/api/part2/start_main?session=${SID}`);
+    $("readyscreen").hidden = true;
+    formalScanMs = j.formal_scan_ms || 8000;
+    MAIN_TARGET = j.main_target || 15;
+    mainInterval = j.saved_pace_interval_ms
+      || TEMPOS[ORDER[paceIdx]];
+    running = false; exploring = false;   /* calibration loop off */
+    $("story").textContent = "";          /* blank during the scan */
+    if (j.already && j.phase === "main_exploration") {
+      /* Begin already completed (e.g. a tap after reload): resume the
+         exploration instead of starting anything anew */
+      const ok = await tryResume();
+      if (ok) return;
+    }
+    await formalGuidedScan();
+    await initializeFormalStory();
+  } catch (e) {
+    beginPressed = false;
+    alert("Could not begin: " + e.message);
+    $("beginbtn").disabled = false;
+  }
+};
+
+/* ── the FIXED formal guided scan (~8 s): clear movement guidance, a
+   non-numerical filling bar, Stop available throughout. ONE scan, no
+   extension, no algorithmic gate — the sampled frames are stored with
+   their formal_scan label for later offline analysis. */
+async function formalGuidedScan() {
+  $("formalscantop").hidden = false;
+  $("formalscanfill").style.width = "0%";
+  applyPhaseControls("formal_scan");
+  announce("Slowly look around your surroundings while Detective "
+           + "Eyes prepares a new story.");
+  const total = formalScanMs;
+  const capturesAt = [1500, 4200, total - 800];
+  const t0 = performance.now();
+  let captured = 0;
+  while (performance.now() - t0 < total) {
+    if (!stream) break;               /* withdrawal stopped the camera */
+    const el = performance.now() - t0;
+    $("formalscanfill").style.width =
+      Math.min(100, 100 * el / total) + "%";
+    if (captured < capturesAt.length && el >= capturesAt[captured]) {
+      captured += 1;
+      const blob = await captureBlob();
+      try {
+        await api(`/api/part2/formal_frame?session=${SID}` +
+                  `&t_capture=${Date.now()}`, undefined, blob);
+      } catch (e) { /* a missed frame is not fatal; later ones land */ }
+    }
+    await sleep(90);
+  }
+  $("formalscantop").hidden = true;
+}
+
+/* one replacement formal-scan frame, captured only after the view is
+   locally usable again; the server re-judges every stored frame on the
+   next /formal_init, so a still-unusable upload just repeats the
+   guidance — never an error dialog, never any story work */
+async function collectUsableFormalFrame(retryMs) {
+  while (stream) {
+    await waitForUsableView(retryMs, () => true);
+    if (!stream) return false;
+    const blob = await captureBlob();
+    try {
+      await api(`/api/part2/formal_frame?session=${SID}` +
+                `&t_capture=${Date.now()}`, undefined, blob);
+      return true;
+    } catch (e) { await sleep(900); /* slot busy/races: keep guiding */ }
+  }
+  return false;
+}
+
+/* ── story initialization: "Building your story…" until formal
+   passage 1 (generated in this same stage) is ready to display. */
+async function initializeFormalStory() {
+  $("buildingnote").hidden = false;
+  applyPhaseControls("formal_init");
+  announce("Building your story.");
+  let j = null;
+  for (let attempt = 0; attempt < 60 && !j; attempt++) {
+    if (!stream) { $("buildingnote").hidden = true; return; }
+    try {
+      j = await api(`/api/part2/formal_init?session=${SID}`);
+    } catch (e) {
+      if (e.payload && e.payload.busy) { await sleep(900); continue; }
+      if (e.status === 409 && e.payload
+          && e.payload.technical_failure) {
+        $("buildingnote").hidden = true;
+        return technicalFailure();
+      }
+      if (e.status === 422 && e.payload && e.payload.input_unusable) {
+        /* every stored formal-scan frame was obviously unusable (e.g.
+           a covered lens) — NO story work has been attempted. Guide
+           the participant, collect a replacement frame once the view
+           is usable, and re-request initialization automatically. */
+        $("buildingnote").hidden = true;
+        const got = await collectUsableFormalFrame(e.payload.retry_ms);
+        if (!got) { return; }         /* withdrawn during recovery */
+        $("buildingnote").hidden = false;
+        announce("Building your story.");
+        continue;
+      }
+      await sleep(900);               /* transient: retry politely */
+    }
+  }
+  $("buildingnote").hidden = true;
+  if (!stream || !mainRunningAllowed()) { return; }  /* withdrawn */
+  if (!j) { return technicalFailure(); }
+  MAIN_TARGET = j.main_target || 15;
+  mainInterval = j.saved_pace_interval_ms || mainInterval;
+  mainStarted = true;
+  mainRounds = 0; mainConfirmPending = 0;
+  applyPhaseControls("main_exploration");  /* Stop + formal progress */
+  displayMainRound(j.text, 1);      /* passage 1, from the fresh story */
+  mainRoundLoop();                 /* rounds 2..15, existing loop */
+}
+
+/* ── automatic end after 15 displayed rounds -> finalize -> survey ─ */
+async function automaticEnd() {
+  mainRunning = false;
+  applyPhaseControls("finishing");   /* finalization: both controls off */
+  show("finishing");
+  $("finisherr").hidden = true;
+  await stopRecordingAndFlush();
+  await finalizeMain();
+}
+async function finalizeMain() {
+  let ok = false;
+  for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+    try {
+      /* confirm the FINAL displayed round (15) after its full dwell,
+         carrying its TRUTHFUL display timestamp */
+      await api(`/api/part2/end?session=${SID}` +
+                `&confirm_displayed=${MAIN_TARGET}` +
+                `&t_display=${mainLastDisplayEpoch}` +
+                `&t_end_requested=${Date.now()}`);
+      ok = true;
+    } catch (e) {
+      if (e.status === 409 && !(e.payload
+          && e.payload.main_update_count !== undefined
+          && e.payload.main_update_count < MAIN_TARGET)) {
+        ok = true;                       /* already finalized */
+      } else { await sleep(700); }
+    }
+  }
+  if (!ok) { $("finisherr").hidden = false; return; }
+  stopCamera();
+  buildSurvey();
+  applyPhaseControls("survey");   /* both controls off during survey */
+  show("survey");            /* survey appears AUTOMATICALLY */
+  announce("The exploration has finished. A short survey is now "
+           + "open.");
+  const sh = $("surveyhead");
+  if (sh) { sh.focus(); }
+}
+$("finishretry").onclick = () => {
+  $("finisherr").hidden = true;
+  finalizeMain();
+};
+
+/* ── Stop participation (withdrawal / safety) — always available ─── */
+$("stopbtn").onclick = () => {
+  $("confirmwrap").hidden = false;
+  $("confirmcontinue").focus();
+};
+$("confirmcontinue").onclick = () => {
+  $("confirmwrap").hidden = true;   /* resume the task unchanged */
+  $("stopbtn").focus();
+};
+$("confirmend").onclick = async () => {
+  $("confirmwrap").hidden = true;
+  running = false; exploring = false; mainRunning = false;
+  applyPhaseControls("withdrawn");   /* participation stopped: both off */
+  postEvent({ type: "withdraw_client", main_rounds: mainRounds });
+  await stopRecordingAndFlush();
+  try {
+    await api(`/api/part2/withdraw?session=${SID}`);
+  } catch (e) { /* record best-effort; still stop the participant */ }
+  stopCamera();
+  show("withdrawnscreen");   /* NO survey, NO completion code */
+};
+
+/* ── survey ─────────────────────────────────────────────────────── */
+function buildSurvey() {
+  if ($("likerts").childElementCount) return;
+  for (const [key, text] of LIKERT_ITEMS) {
+    const fs = document.createElement("fieldset");
+    fs.className = "q"; fs.id = `fs-${key}`;
+    fs.innerHTML = `<legend>${text}</legend>
+      <div class="scale" role="radiogroup" aria-label="${text}">` +
+      [1, 2, 3, 4, 5, 6, 7].map(v =>
+        `<label><input type="radio" name="${key}" value="${v}"
+          aria-describedby="err-${key}"><span>${v}</span></label>`
+      ).join("") +
+      `</div>
+      <div class="anchors"><span>Strongly disagree</span>
+        <span>Strongly agree</span></div>
+      <span class="qerr" id="err-${key}"></span>`;
+    $("likerts").appendChild(fs);
+  }
+  $("likerts").addEventListener("change", e => {
+    const fs = e.target.closest("fieldset");
+    if (fs && fs.classList.contains("q-invalid")) {
+      fs.classList.remove("q-invalid");
+      fs.querySelectorAll("input").forEach(i =>
+        i.removeAttribute("aria-invalid"));
+      refreshSummary();
+    }
+  });
+  $("opentext").addEventListener("input", () => {
+    if ($("opentext").value.trim()) clearOpenError();
+  });
+}
+
+let openMethod = null;   /* "typed" | "recorded" — one, not both */
+$("typebtn").onclick = () => selectMethod("typed");
+$("recbtn").onclick = () => selectMethod("recorded");
+function releaseMic() {
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null; mediaRec = null;
+    postEvent({ type: "mic_released" });
+  }
+}
+function selectMethod(m) {
+  openMethod = m;
+  $("typebtn").classList.toggle("active", m === "typed");
+  $("recbtn").classList.toggle("active", m === "recorded");
+  $("typedwrap").hidden = m !== "typed";
+  $("recwrap").hidden = m !== "recorded";
+  clearOpenError();
+  postEvent({ type: "method_selected", method: m });
+  if (m === "recorded") { initRecorder(); }
+  else { releaseMic(); }   /* switching to typing frees the mic */
+}
+
+/* recorder: mic ONLY after explicit selection, camera already off */
+let mediaRec = null, audioChunks = [], audioBlob = null;
+let recTimer = null, recStartAt = 0, micStream = null;
+async function initRecorder() {
+  if (mediaRec || audioBlob) return;
+  if (!window.MediaRecorder || !navigator.mediaDevices) {
+    alert("Recording is not supported in this browser — please type " +
+          "your response instead.");
+    selectMethod("typed");
+    return;
+  }
+  postEvent({ type: "mic_requested" });
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia(
+      { audio: true });
+  } catch (e) {
+    postEvent({ type: "mic_denied" });
+    alert("Microphone permission was not granted — please type your " +
+          "response instead.");
+    selectMethod("typed");
+    return;
+  }
+  mediaRec = new MediaRecorder(micStream);
+  mediaRec.ondataavailable = e =>
+    { if (e.data.size) audioChunks.push(e.data); };
+  mediaRec.onstop = () => {
+    audioBlob = new Blob(audioChunks, { type: mediaRec.mimeType });
+    audioChunks = [];
+    $("playback").src = URL.createObjectURL(audioBlob);
+    $("playback").hidden = false;
+    $("recdelete").hidden = false;
+    $("recagain").hidden = false;
+    $("recstart").disabled = true;
+    clearInterval(recTimer); $("rectime").hidden = true;
+    clearOpenError();   /* a completed recording resolves the error */
+    postEvent({ type: "record_stop",
+                seconds: Math.round(
+                  (performance.now() - recStartAt) / 1000) });
+  };
+}
+$("recstart").onclick = async () => {
+  if (!mediaRec) { await initRecorder(); }
+  if (!mediaRec) return;     /* denied/unsupported -> typed fallback */
+  audioChunks = []; mediaRec.start();
+  recStartAt = performance.now();
+  $("recstart").disabled = true; $("recstop").disabled = false;
+  $("rectime").hidden = false;
+  recTimer = setInterval(() => {
+    const s = Math.round((performance.now() - recStartAt) / 1000);
+    $("rectime").textContent =
+      `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }, 500);
+  postEvent({ type: "record_start" });
+};
+$("recstop").onclick = () => {
+  if (mediaRec && mediaRec.state === "recording") mediaRec.stop();
+  $("recstop").disabled = true;
+};
+function resetRecording() {
+  audioBlob = null;
+  $("playback").hidden = true; $("playback").removeAttribute("src");
+  $("recdelete").hidden = true; $("recagain").hidden = true;
+  $("recstart").disabled = false; $("recstop").disabled = true;
+  postEvent({ type: "record_delete" });
+}
+$("recdelete").onclick = resetRecording;
+$("recagain").onclick = () => {
+  resetRecording();
+  postEvent({ type: "record_rerecord" });
+  $("recstart").click();          /* re-record starts immediately */
+};
+
+/* validation — corrected Study-1 style */
+function refreshSummary() {
+  const remaining = document.querySelectorAll(
+    "#surveyform fieldset.q-invalid").length;
+  if (!remaining) { $("vs").classList.remove("show"); }
+}
+function clearOpenError() {
+  $("openq").classList.remove("q-invalid");
+  $("err-open").textContent = "";
+  refreshSummary();
+}
+$("surveyform").onsubmit = async e => {
+  e.preventDefault();
+  const errs = [];
+  document.querySelectorAll("#surveyform fieldset").forEach(fs => {
+    fs.classList.remove("q-invalid");
+    fs.querySelectorAll("input").forEach(i =>
+      i.removeAttribute("aria-invalid"));
+  });
+  document.querySelectorAll(".qerr").forEach(s =>
+    { s.textContent = ""; });
+  const ratings = {};
+  for (const [key, text] of LIKERT_ITEMS) {
+    const v = document.querySelector(
+      `input[name="${key}"]:checked`);
+    if (!v) {
+      errs.push({ id: `fs-${key}`,
+                  msg: `Please answer: “${text}”` });
+      const fs = $(`fs-${key}`);
+      fs.classList.add("q-invalid");
+      $(`err-${key}`).textContent = "Please choose a rating.";
+      fs.querySelectorAll("input").forEach(i =>
+        i.setAttribute("aria-invalid", "true"));
+    } else { ratings[key] = parseInt(v.value, 10); }
+  }
+  if (!openMethod) {
+    errs.push({ id: "openq", msg: "Please choose how to describe " +
+                "your exploration (type or record)." });
+    $("openq").classList.add("q-invalid");
+    $("err-open").textContent =
+      "Choose “Type my response” or “Record my " +
+      "response”.";
+  } else if (openMethod === "typed" && !$("opentext").value.trim()) {
+    errs.push({ id: "openq",
+                msg: "Please type a short description." });
+    $("openq").classList.add("q-invalid");
+    $("err-open").textContent = "A short typed description is " +
+      "required (no minimum length).";
+  } else if (openMethod === "recorded" && !audioBlob) {
+    errs.push({ id: "openq", msg: "Please record your response " +
+                "(or switch to typing)." });
+    $("openq").classList.add("q-invalid");
+    $("err-open").textContent = "No recording yet — press " +
+      "Record, or switch to typing.";
+  }
+  if (errs.length) {
+    const vs = $("vs");
+    vs.innerHTML = "<b>Please fix " + errs.length + " item" +
+      (errs.length > 1 ? "s" : "") + ":</b><ul>" +
+      errs.map(x => `<li>${x.msg}</li>`).join("") + "</ul>";
+    vs.classList.add("show");
+    vs.focus();
+    const first = $(errs[0].id);
+    first.scrollIntoView({ behavior: "smooth", block: "center" });
+    const inp = first.querySelector("input, textarea, button");
+    if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 350);
+    return;
+  }
+  $("surveybtn").disabled = true;
+  try {
+    if (openMethod === "recorded") {
+      await api(`/api/part2/audio?session=${SID}`, undefined,
+                audioBlob);
+    }
+    const res = await api(`/api/part2/survey?session=${SID}`, {
+      ratings, open_method: openMethod,
+      open_text: openMethod === "typed"
+        ? $("opentext").value.trim() : "",
+    });
+    releaseMic();
+    if (res && res.completion_failed) {
+      /* honest state: the responses were saved, but the automatic
+         completion check did not pass — never a fake success */
+      applyPhaseControls("compfail");
+      show("compfail");
+      return;
+    }
+    completionUrl = (res && res.completion_url) || null;
+    showCompletion();
+    applyPhaseControls("done");   /* completion: both controls off */
+    show("done");
+  } catch (err) {
+    $("surveybtn").disabled = false;
+    const vs = $("vs");
+    vs.innerHTML = "<b>Could not submit:</b> " + err.message;
+    vs.classList.add("show"); vs.focus();
+  }
+};
+
+/* ── refresh recovery ───────────────────────────────────────────── */
+async function tryResume() {
+  const sid = sessionStorage.getItem("part2_sid");
+  if (!sid) return false;
+  let st;
+  try { const r = await fetch(
+          withTok(`/api/part2/resume?session=${sid}`));
+        if (!r.ok) throw 0; st = await r.json(); }
+  catch (e) { sessionStorage.removeItem("part2_sid"); return false; }
+  SID = sid; TEMPOS = st.tempos;
+  paceIdx = ORDER.indexOf(st.pace);
+  paceSaved = st.pace_saved;
+  /* the strict Save boundary survives a reload: once the pace is
+     saved, no calibration passage may ever render again */
+  calibrationLocked = st.pace_saved === true;
+  accepted = st.accepted;
+  applyPhaseControls(st.phase || "");   /* resume: derive from server */
+  if (st.withdrawn) { applyPhaseControls("withdrawn");
+                      show("withdrawnscreen"); return true; }
+  if (st.completion_failed) {
+    /* an integrity-failed session resumes into the honest
+       technical-error state, never an ordinary completion */
+    applyPhaseControls("compfail");
+    show("compfail"); return true;
+  }
+  if (st.phase === "survey") { buildSurvey(); show("survey");
+                               return true; }
+  if (st.phase === "done") { completionUrl =
+        st.completion_url || null; showCompletion();
+      show("done"); return true; }
+  if (st.phase === "formal_scan" || st.phase === "formal_init") {
+    /* refresh during the fixed scan or initialization: rerun the scan
+       (frames append server-side) and re-request initialization —
+       /formal_init is idempotent, so no second formal story and no
+       duplicate generation can result */
+    try { await startCamera(); }
+    catch (e) { sessionStorage.removeItem("part2_sid"); return false; }
+    startRecording(st.next_rec_segment || 1);
+    show("stagewrap");
+    $("storybox").hidden = false;
+    $("story").textContent = "";
+    renderPace();
+    beginPressed = true;
+    MAIN_TARGET = st.main_target || 15;
+    mainInterval = st.saved_pace_interval_ms || TEMPOS[st.pace];
+    if (st.phase === "formal_scan") { await formalGuidedScan(); }
+    await initializeFormalStory();
+    return true;
+  }
+  if (st.phase === "main_exploration") {
+    /* refresh DURING the formal task: restore the SERVER-authoritative
+       round count and continue toward 15 — never duplicate or skip a
+       round. A pending (generated-but-unconfirmed) update is
+       re-displayed before the loop resumes. */
+    try { await startCamera(); }
+    catch (e) { sessionStorage.removeItem("part2_sid"); return false; }
+    startRecording(st.next_rec_segment || 1);
+    show("stagewrap");
+    $("storybox").hidden = false;
+    renderPace();
+    MAIN_TARGET = st.main_target || 15;
+    mainInterval = st.saved_pace_interval_ms || TEMPOS[st.pace];
+    beginPressed = true;
+    mainStarted = true;
+    mainRounds = st.main_update_count || 0;
+    mainLastDisplayAt = performance.now();
+    applyPhaseControls("main_exploration");  /* Stop + formal progress */
+    setRoundProgress(mainRounds);
+    if (st.main_pending_text) {
+      /* the last generated update was never confirmed displayed:
+         show it now and confirm it on the next request */
+      displayMainRound(st.main_pending_text, mainRounds + 1);
+    } else if (mainRounds > 0) {
+      $("story").textContent = "";   /* awaiting the next round */
+    }
+    running = false; exploring = false;
+    if (mainRounds >= MAIN_TARGET) {
+      /* a redisplayed FINAL passage still receives its full reading
+         duration before the survey opens */
+      mainRunning = true;
+      setRoundProgress(MAIN_TARGET);
+      await sleep(mainInterval);
+      if (mainRunning) { await automaticEnd(); }
+    }
+    else { mainRoundLoop(); }
+    return true;
+  }
+  if (st.phase === "ready_to_start") {
+    /* refresh after Save: the opaque ready screen returns with NO
+       calibration text behind it; nothing starts until Begin */
+    try { await startCamera(); }
+    catch (e) { sessionStorage.removeItem("part2_sid"); return false; }
+    startRecording(st.next_rec_segment || 1);
+    show("stagewrap");
+    $("storybox").hidden = false;
+    $("story").textContent = "";
+    $("pacewrap").style.display = "none";
+    $("paceinstruction").hidden = true;  /* calibration-only, post-Save */
+    running = false;
+    $("readyscreen").hidden = false;     /* opaque, over the stage */
+    applyPhaseControls("ready_to_start");    /* Stop on, no bar */
+    $("readyhead").focus();
+    return true;
+  }
+  if (st.phase === "explore" && st.current_text) {
+    try { await startCamera(); }
+    catch (e) { sessionStorage.removeItem("part2_sid"); return false; }
+    startRecording(st.next_rec_segment || 1);   /* new segment */
+    show("stagewrap");
+    $("storybox").hidden = false;
+    displayedCount = accepted;
+    display({ tick: accepted, accepted, text: st.current_text });
+    renderPace();
+    /* pre-save calibration: Stop on, NO formal progress bar */
+    applyPhaseControls("explore");
+    exploring = true; running = true;
+    tempoLoop();
+    return true;
+  }
+  sessionStorage.removeItem("part2_sid");
+  return false;
+}
+/* fresh page entry: explicitly derive control visibility (both off on
+   the consent/info surface) — never rely on the initial hidden attr */
+applyPhaseControls("");
+tryResume().then(resumed => { if (!resumed) show("notice"); });
+</script>
+</body>
+</html>

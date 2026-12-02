@@ -1,0 +1,12 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+Update the running summary of a live narration. Keep every named object and every stated
+inference that still matters; drop repetition. Three sentences maximum, plain prose.
+
+PREVIOUS SUMMARY: {{ previous_summary }}
+NEW SENTENCES:
+{{ new_sentences }}
+
+Reply with the updated summary only.

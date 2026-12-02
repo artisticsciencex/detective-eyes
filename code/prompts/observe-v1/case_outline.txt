@@ -1,0 +1,25 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You have just SURVEYED a scene: the frames attached are moments from a slow look
+around, and below is everything the camera isolated. Build the CASE OUTLINE a
+detective would sketch before the observation proper begins. Evidence only — no
+plot, no invented events, no sentence plans.
+
+THE SURVEY:
+{{ survey }}
+
+Write the outline, compact, exactly this shape:
+EVIDENCE INVENTORY: 5-8 clauses distilling what the survey actually holds.
+CLUE CANDIDATES: the 2-3 observed things with the most CONNECTIVE power (could tie
+  people, places, or times together), ranked, each with what it could connect.
+ANOMALY CANDIDATE: the one observed detail that fits the routine least — name the
+  THING exactly as the survey names it, then one clause on why it does not fit.
+THEORIES: 2-3 viable readings of the scene, each one clause.
+HUNT PLAN: which observed things the narration should revisit, and what CHANGE in
+  them would matter.
+CLOSE SHAPE: the kind of ending this evidence could honestly support — a connection
+  confirmed, a reading overturned, or a residual about who arranged things.
+
+Reply with the outline only.

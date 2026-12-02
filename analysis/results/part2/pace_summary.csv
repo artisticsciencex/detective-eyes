@@ -1,0 +1,4 @@
+pace,n,share,interval_s,main_duration_mean_s,main_duration_median_s,display_interval_median_s,q1_enjoyment_mean,q4_coherence_mean,q7_pace_comfort_mean
+Faster,7,0.35,4.0,117.4,116.9,7.22,5.71,5.0,6.57
+Balanced,8,0.4,6.0,115.7,116.8,7.37,6.38,5.62,6.12
+Slower,5,0.25,8.0,129.8,130.8,8.0,6.0,4.4,5.0

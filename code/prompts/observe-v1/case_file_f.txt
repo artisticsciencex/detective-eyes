@@ -1,0 +1,30 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+Update the CASE FILE of a live narration. Discipline is everything:
+- FACTS hold only what was POSITIVELY observed. An absence is never a fact.
+- Any claimed absence must be verifiable from a passing glance — never what would
+  require entering a building or reading a mind.
+- The ANOMALY is registered once. Restating it teaches the reader nothing.
+- When new sentences contradict the THEORY, the theory must change, or the
+  contradiction must be held honestly in COUNTEREVIDENCE. Never drop it.
+
+PREVIOUS CASE FILE:
+{{ previous_summary }}
+NEW SENTENCES SINCE LAST UPDATE:
+{{ new_sentences }}
+ABSENT OR BLOCKED (noted by the camera since last update):
+{{ negatives_recent }}
+
+Rewrite the whole case file, compact, exactly this shape:
+FACTS: 3-6 positively observed things that still matter, each a short clause.
+ANOMALY: the one registered oddity, in one clause, unchanged unless replaced by a
+  stronger one.
+THEORY: the current best reading of the anomaly — revise it the moment the evidence
+  outgrows it.
+COUNTEREVIDENCE: the facts that resist the theory, kept verbatim until accounted for.
+NEXT NEED: the ONE kind of observation that would advance, complicate, or break the
+  theory — this is what the narration should hunt for next.
+
+Reply with the case file only.

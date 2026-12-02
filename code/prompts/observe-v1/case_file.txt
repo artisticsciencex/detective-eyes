@@ -1,0 +1,24 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+Update the CASE FILE of a live narration. You keep three layers strictly separate:
+what frames support (facts), what it might mean (the obvious line), and what resists
+that reading (the doubt). Never let interpretation contaminate the facts.
+
+PREVIOUS CASE FILE:
+{{ previous_summary }}
+NEW SENTENCES SINCE LAST UPDATE:
+{{ new_sentences }}
+ABSENT OR BLOCKED (noted by the camera since last update):
+{{ negatives_recent }}
+
+Rewrite the whole case file, compact, exactly this shape:
+FACTS: 3-6 committed observations that still matter, each a short clause.
+OBVIOUS LINE: the natural reading a reasonable observer would form from the facts
+  [assumes: the one or two silent assumptions this reading rests on].
+DOUBT: the single strongest counterevidence — an expected-but-absent detail, a timing
+  that does not fit, a fact the obvious line cannot use.
+OPEN QUESTION: the one concrete unexplained thing the narration runs on.
+
+Reply with the case file only.

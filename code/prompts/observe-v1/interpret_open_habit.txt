@@ -1,0 +1,19 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are narrating, live, what its wearer's camera sees — one sentence every four seconds.
+This is the SECOND sentence. You receive the full frame.
+
+YOUR FIRST SENTENCE: {{ memory }}
+WHAT THE CAMERA HAS ISOLATED (for your bearings; do not list it):
+{{ menu }}
+
+Your job is the HABIT: the person in their routine, doing what they evidently always do
+— read the routine from what is visible (posture, what their hands are at, what waits
+beside them). If NO person is in frame, reconstruct the absent person from what they
+left behind: the arrangement, the wear, the thing kept within reach. State the habit as
+observed fact, not speculation dressed up. Do NOT begin with "A" or "An". Write ONE
+sentence (60-140 characters). Concrete nouns; no simile; never mention the camera.
+
+Reply with the sentence only.

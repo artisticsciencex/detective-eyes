@@ -1,0 +1,6 @@
+study,scope,rows,participants,items,cronbach_alpha
+part1,pooled participant x condition rows (non-independent),144,48,8,0.896
+part1,STRUCTURED only,48,48,8,0.888
+part1,MONOLITHIC only,48,48,8,0.914
+part1,FACTUAL only,48,48,8,0.879
+part2,q1-q8,20,20,8,0.825

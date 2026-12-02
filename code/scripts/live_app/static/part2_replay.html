@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part II — Researcher Session Review</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0f14; color: #e5e7eb;
+    font: 14px/1.5 system-ui, sans-serif; }
+  #banner { background: #7f1d1d; color: #fecaca; font-weight: 900;
+    letter-spacing: .06em; font-size: 12px; text-align: center;
+    padding: 6px; }
+  #purpose { max-width: 1300px; margin: 0 auto; padding: 10px 14px 0;
+    color: #cbd5e1; font-size: 13px; }
+  #phasebar { position: relative; height: 26px; margin: 8px 0 2px;
+    background: #111827; border: 1px solid #374151;
+    border-radius: 6px; overflow: hidden; }
+  .phaseseg { position: absolute; top: 0; bottom: 0; opacity: .55; }
+  .phasemark { position: absolute; top: 0; bottom: 0; width: 2px;
+    background: #fbbf24; }
+  #phaselegend { font-size: 11.5px; color: #9ca3af; margin: 2px 0 8px;
+    line-height: 1.7; }
+  #phaselegend b { color: #6ee7b7; }
+  #phasenow { font-weight: 800; color: #fbbf24; font-size: 12.5px; }
+  #phaselist td { font-size: 12px; }
+  .lane { display: inline-block; border-radius: 4px; padding: 0 5px;
+    font-size: 11px; font-weight: 700; }
+  .lane.cal { background: #4c1d95; color: #ddd6fe; }
+  .lane.main { background: #064e3b; color: #6ee7b7; }
+  .c2dnote { background: #1f2937; border-radius: 8px; padding: 8px
+    10px; font-size: 12px; color: #cbd5e1; margin: 8px 0; }
+  main { max-width: 1300px; margin: 0 auto; padding: 14px;
+    display: grid; grid-template-columns: 300px 1fr 340px;
+    gap: 14px; }
+  h1 { font-size: 17px; margin: 4px 0 10px; }
+  h2 { font-size: 13px; color: #93c5fd; margin: 12px 0 6px; }
+  #sessions button { display: block; width: 100%; text-align: left;
+    background: #111827; color: #e5e7eb; border: 1px solid #374151;
+    border-radius: 8px; padding: 8px 10px; margin: 0 0 8px;
+    font: inherit; cursor: pointer; }
+  #sessions button.active { border-color: #6ee7b7; }
+  video { width: 100%; background: #000; border-radius: 8px; }
+  #overlay { min-height: 4.2em; font-size: 18px; font-weight: 650;
+    line-height: 1.45; padding: 10px 4px; }
+  .meta { color: #9ca3af; font-size: 12.5px; }
+  table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  td { padding: 2px 6px 2px 0; vertical-align: top;
+    border-bottom: 1px solid #1f2937; }
+  td:first-child { color: #9ca3af; white-space: nowrap; }
+  #frameimg { width: 100%; border-radius: 8px; border: 1px solid
+    #374151; margin-top: 8px; }
+  #timing { max-height: 46vh; overflow-y: auto; }
+  .pill { display: inline-block; background: #052e22; color: #6ee7b7;
+    border: 1px solid #14532d; border-radius: 999px; padding: 1px 9px;
+    font-size: 12px; margin-right: 6px; }
+  label.sw { font-size: 12.5px; color: #cbd5e1; display: block;
+    margin: 8px 0; }
+</style>
+</head>
+<body>
+<div id="banner">RESEARCHER SESSION REVIEW — LOCAL RESEARCH USE
+ONLY — NO PARTICIPANT IDENTIFIERS</div>
+<div id="purpose">This private page is used after a Part II session to
+reconstruct what happened. Select a completed session to replay the
+participant's recorded camera view together with the narration they
+saw, sampled input frames, selected pace, and timing information.
+This page is not part of the participant task and must not be
+distributed through Prolific.</div>
+<main>
+  <div>
+    <h1>Researcher Session Review</h1>
+    <div id="provenance" class="meta"></div>
+    <h2>Preview sessions</h2>
+    <div id="sessions">loading&hellip;</div>
+    <h2>Session phases</h2>
+    <table id="phaselist"></table>
+  </div>
+  <div>
+    <video id="vid" controls playsinline></video>
+    <div id="phasebar"></div>
+    <div id="phaselegend"></div>
+    <div id="phasenow"></div>
+    <div id="overlay" aria-live="off"></div>
+    <div class="meta" id="nowmeta"></div>
+    <div class="c2dnote"><b>capture&rarr;display</b> — how old the
+    camera view behind each narration update was when the sentence
+    appeared: the time from capturing the frame that produced the
+    update to the moment the update became visible. Smaller means the
+    narration talks about what the camera is seeing right now.</div>
+    <label class="sw"><input type="checkbox" id="showframe" checked>
+      show the exact sampled frame for the current update</label>
+    <img id="frameimg" alt="sampled pipeline frame" hidden>
+  </div>
+  <div>
+    <h2>Session</h2>
+    <div id="sessmeta" class="meta"></div>
+    <h2>Technical timing (researcher mode)</h2>
+    <div id="timing"><table id="ttable"></table></div>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const RK = new URLSearchParams(location.search).get("rk") || "";
+const withRk = p => p + (p.includes("?") ? "&" : "?") +
+  "rk=" + encodeURIComponent(RK);
+let manifest = null, epochBase = null, curTick = null;
+let sessionInfo = {};   /* sid -> sessions-list row (survey status) */
+let phaseSpans = [];    /* [{name, from_s, to_s|null, color}] */
+
+async function j(path) {
+  const r = await fetch(withRk(path));
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>]/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
+async function renderProvenance() {
+  const box = $("provenance");
+  try {
+    const b = await j("/api/part2r/budget");
+    const kind = b.provider_kind === "paid"
+      ? "PAID researcher preview — real Gemini output"
+      : "researcher preview — fake providers";
+    const parts = [`<b>${esc(kind)}</b>`];
+    const bud = b.budget;
+    if (bud) {
+      parts.push(`spent $${Number(bud.spent_usd).toFixed(6)} of ` +
+        `$${Number(bud.ceiling_usd).toFixed(2)} ` +
+        `(${bud.calls} calls, ${bud.sessions_started}/` +
+        `${bud.max_sessions} sessions)`);
+    }
+    const p = b.provenance;
+    if (p) {
+      const rm = p.requested_models || {};
+      parts.push("requested models — scan/chooser " +
+        `${esc(rm.chooser)}, writer/opening/state ` +
+        `${esc(rm.writer_opening_state)}, reasoning ` +
+        `${esc(rm.reasoning)}`);
+      parts.push("reported model identities — " +
+        (p.reported_models && p.reported_models.length
+          ? p.reported_models.map(esc).join(", ")
+          : "(none billed yet)"));
+      if (p.latency) {
+        parts.push(`latency — mean ${p.latency.mean_ms} ms, max ` +
+          `${p.latency.max_ms} ms over ${p.latency.count} calls`);
+      }
+    }
+    box.innerHTML = parts.join(" &middot; ");
+  } catch (e) { box.textContent = ""; }
+}
+
+function sessionRow(s, box, playable) {
+  sessionInfo[s.session] = s;
+  const b = document.createElement("button");
+  const bits = [esc(s.created || "")];
+  bits.push("status: " + esc(s.status || "?"));
+  if (s.provider_kind) bits.push(esc(s.provider_kind) + " provider");
+  if (s.build_version) bits.push("build " + esc(s.build_version));
+  if (s.saved_pace) bits.push("pace " + esc(s.saved_pace));
+  if (s.main_updates != null) {
+    bits.push(`${esc(s.main_updates)}/${esc(s.main_target || 15)} ` +
+      "formal updates");
+  }
+  if (s.calibration_updates != null) {
+    bits.push(`${esc(s.calibration_updates)} calibration`);
+  }
+  if (s.preview) bits.push("preview");
+  if (!playable) bits.push("no playback (not finalized)");
+  b.innerHTML = `<b>${esc(s.session)}</b><br>` +
+    `<span class="meta">${bits.join(" — ")}</span>`;
+  if (playable) {
+    b.onclick = () => { load(s.session); box.querySelectorAll("button")
+      .forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); };
+  } else {
+    b.disabled = true;
+    b.style.opacity = "0.75";
+  }
+  box.appendChild(b);
+}
+
+async function boot() {
+  await renderProvenance();
+  const data = await j("/api/part2r/sessions");
+  const box = $("sessions");
+  box.innerHTML = "";
+  const withdrawn = data.withdrawn || [];
+  const incomplete = data.incomplete || [];
+  if (!data.sessions.length && !withdrawn.length
+      && !incomplete.length) {
+    box.innerHTML = "<p class='meta'>No preview sessions are " +
+      "available yet.</p>";
+    return;
+  }
+  for (const s of data.sessions) sessionRow(s, box, true);
+  if (withdrawn.length || incomplete.length) {
+    const h = document.createElement("p");
+    h.className = "meta";
+    h.style.margin = "10px 0 4px";
+    h.innerHTML = "<b>Withdrawn / incomplete preview sessions</b> " +
+      "(provenance only — not finalized for playback):";
+    box.appendChild(h);
+    for (const s of withdrawn) sessionRow(s, box, false);
+    for (const s of incomplete) sessionRow(s, box, false);
+  }
+}
+
+async function load(sid) {
+  manifest = await j(`/api/part2r/manifest?session=${sid}`);
+  const seg = (manifest.video.segments || [])[0];
+  $("vid").src = withRk(
+    `/api/part2r/video?session=${sid}&seg=${seg ? seg.segment : 1}`);
+  epochBase = seg ? Number(seg.t_client_start) : null;
+  const mainN = (manifest.main_updates || []).length;
+  const calN = (manifest.calibration_updates || []).length;
+  const target = manifest.main_target_updates || 15;
+  const iv = manifest.interval_summary || {};
+  const minMs = manifest.minimum_display_duration_ms;
+  $("sessmeta").innerHTML =
+    `<span class="pill">pace: ${esc(manifest.saved_pace_label || "—")}
+     (internal ${esc(manifest.saved_pace || "unsaved")})</span>
+     <span class="pill">min display: ${minMs ?? "—"} ms</span>
+     <span class="pill">FORMAL: ${mainN} / ${target}</span>
+     <span class="pill">calibration: ${calN}</span>
+     <span class="pill">video verified:
+     ${manifest.video.playback_verified}</span>
+     <span class="pill">no audio:
+     ${manifest.video.no_audio_verified}</span>
+     <div>created ${esc(manifest.created)} · ended
+     ${esc(manifest.ended_at)} · segments
+     ${manifest.video.segments.length}
+     · actual formal ${manifest.actual_main_duration_ms ?? "—"} ms
+     ${manifest.ceiling_reached ? "· ⚠ CEILING REACHED" : ""}</div>
+     <div>achieved cadence — n ${iv.count ?? 0}, median
+     ${iv.median_ms ?? "—"} ms, range ${iv.min_ms ?? "—"}–${iv.max_ms
+     ?? "—"} ms, over the selected minimum
+     ${iv.intervals_over_minimum ?? "—"}/${iv.count ?? 0}${
+     iv.all_at_least_minimum
+       ? " (all ≥ minimum — expected latency-aware behaviour)" : ""}</div>`;
+  const calRows = (manifest.calibration_updates || []).map(u => `<tr>
+    <td><span class="lane cal">calib</span> ${u.mode || ""}</td>
+    <td><span class="meta">${(u.sentence || "").slice(0, 56)}</span>
+    </td></tr>`).join("");
+  const mainRows = (manifest.main_updates || []).map(u => `<tr>
+    <td><span class="lane main">${u.round}/${target}</span>
+      ${u.mode || ""}</td>
+    <td>${u.saved_pace || ""}<br>
+      <span class="meta">${(u.sentence || "").slice(0, 56)}</span>
+    </td></tr>`).join("");
+  $("ttable").innerHTML =
+    '<tr><td colspan="2"><b>Calibration (practice)</b></td></tr>' +
+    calRows +
+    '<tr><td colspan="2"><b>Formal exploration (analyzed 15)</b>' +
+    '</td></tr>' + mainRows;
+  $("overlay").textContent = "";
+  $("frameimg").hidden = true;
+  curTick = null;
+  buildPhases(sid);
+}
+
+/* ── phase markers: reconstruct the session's eight phases ──────── */
+function isoToEpoch(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? null : d.getTime();
+}
+function buildPhases(sid) {
+  const ph = manifest.phases || {};
+  const info = sessionInfo[sid] || {};
+  const off = e => (e === null || epochBase === null)
+    ? null : Math.max(0, (e - epochBase) / 1000);
+  const scanS = off(isoToEpoch(ph.scan_started));
+  const paceSetupS = off(isoToEpoch(ph.pace_setup_started));
+  const savedS = off(isoToEpoch(ph.pace_saved_at
+                                || ph.ready_to_start_at));
+  const beginS = off(ph.main_started_epoch_ms
+                     ? Number(ph.main_started_epoch_ms) : null);
+  /* the final marker uses the ACTUAL client display epoch (the real
+     display event), falling back to the historical server-confirmation
+     ISO only for older sessions that stored just that ambiguous field */
+  const finalS = off(
+    ph.main_final_update_client_display_epoch_ms != null
+      ? Number(ph.main_final_update_client_display_epoch_ms)
+      : isoToEpoch(ph.main_final_update_displayed_at));
+  const autoEndS = off(isoToEpoch(ph.automatic_end_started_at));
+  const target = manifest.main_target_updates || 15;
+  phaseSpans = [
+    { name: "1. Guided scan", from: scanS ?? 0,
+      to: paceSetupS, color: "#1d4ed8" },
+    { name: "2. Pace setup (calibration)", from: paceSetupS,
+      to: savedS, color: "#7c3aed" },
+    { name: "3. Pace saved / ready to start", from: savedS,
+      to: beginS, color: "#a16207" },
+    { name: "4. BEGIN EXPLORATION", from: beginS,
+      to: null, marker: true, color: "#fbbf24" },
+    { name: `5. Formal exploration (${target} rounds)`, from: beginS,
+      to: (autoEndS ?? finalS), color: "#047857" },
+    { name: "6. Automatic end", from: (autoEndS ?? finalS),
+      to: null, marker: true, color: "#dc2626" },
+  ];
+  const list = [
+    ...phaseSpans.map(s => [s.name,
+      s.from !== null && s.from !== undefined
+        ? `${s.from.toFixed(1)} s` : "—"]),
+    ["7. Recording finalized",
+     ph.recording_finalized_at || "—"],
+    ["8. Survey", info.survey_done
+      ? `completed ${info.survey_submitted_at || ""}`
+      : (ph.survey_started_at ? "started" : "not yet")],
+  ];
+  $("phaselist").innerHTML = list.map(
+    ([n, v]) => `<tr><td>${n}</td><td>${v}</td></tr>`).join("");
+  drawPhaseBar();
+}
+function drawPhaseBar() {
+  const bar = $("phasebar");
+  bar.innerHTML = "";
+  const dur = $("vid").duration;
+  if (!dur || !isFinite(dur)) { return; }
+  const pct = s => Math.max(0, Math.min(100, 100 * s / dur));
+  const legend = [];
+  for (const s of phaseSpans) {
+    if (s.from === null || s.from === undefined) continue;
+    if (s.marker) {
+      const m = document.createElement("div");
+      m.className = "phasemark";
+      m.style.left = pct(s.from) + "%";
+      m.title = s.name;
+      bar.appendChild(m);
+      legend.push(`<b>|</b> ${s.name} @ ${s.from.toFixed(1)} s`);
+    } else {
+      const seg = document.createElement("div");
+      seg.className = "phaseseg";
+      seg.style.left = pct(s.from) + "%";
+      const to = (s.to === null || s.to === undefined) ? dur : s.to;
+      seg.style.width = Math.max(0.5, pct(to) - pct(s.from)) + "%";
+      seg.style.background = s.color;
+      seg.title = s.name;
+      bar.appendChild(seg);
+      legend.push(
+        `<span style="color:${s.color}">■</span> ${s.name}`);
+    }
+  }
+  $("phaselegend").innerHTML = legend.join(" &nbsp; ");
+}
+$("vid").addEventListener("loadedmetadata", drawPhaseBar);
+
+function allDisplays() {
+  /* every DISPLAYED update from both lanes, ordered by display time */
+  const cal = (manifest.calibration_updates || [])
+    .filter(u => u.t_display)
+    .map(u => ({ lane: "calibration", key: "c" + u.tick,
+                 mode: u.mode, sentence: u.sentence,
+                 frame_file: u.frame_file,
+                 t: Number(u.t_display) }));
+  const main = (manifest.main_updates || [])
+    .filter(u => u.t_client_display)
+    .map(u => ({ lane: "main", key: "m" + u.round, round: u.round,
+                 mode: u.mode, sentence: u.sentence,
+                 frame_file: u.frame_file,
+                 t: Number(u.t_client_display) }));
+  return cal.concat(main).sort((a, b) => a.t - b.t);
+}
+$("vid").addEventListener("timeupdate", () => {
+  if (!manifest || epochBase === null) return;
+  const nowEpoch = epochBase + $("vid").currentTime * 1000;
+  const seq = manifest._displays || (manifest._displays = allDisplays());
+  let cur = null;
+  for (const u of seq) {
+    if (u.t <= nowEpoch) cur = u;
+    else break;
+  }
+  /* live phase indicator follows the playhead */
+  const tNow = $("vid").currentTime;
+  let phName = "";
+  for (const s of phaseSpans) {
+    if (s.marker || s.from === null || s.from === undefined) continue;
+    const to = (s.to === null || s.to === undefined)
+      ? Infinity : s.to;
+    if (tNow >= s.from && tNow < to) { phName = s.name; }
+  }
+  $("phasenow").textContent = phName ? ("Phase: " + phName) : "";
+  if (!cur || cur.key === curTick) return;
+  curTick = cur.key;
+  $("overlay").textContent = cur.sentence;
+  const target = manifest.main_target_updates || 15;
+  $("nowmeta").textContent = cur.lane === "main"
+    ? `FORMAL round ${cur.round} / ${target} (${cur.mode})`
+    : `calibration (practice) — ${cur.mode}`;
+  if ($("showframe").checked && cur.frame_file) {
+    $("frameimg").src = withRk(
+      `/api/part2r/frame?session=${manifest.session}` +
+      `&file=${cur.frame_file}`);
+    $("frameimg").hidden = false;
+  } else {
+    $("frameimg").hidden = true;
+  }
+});
+
+boot().catch(e => {
+  document.body.innerHTML =
+    "<p style='padding:20px'>Access denied or server unavailable (" +
+    e.message + ")</p>";
+});
+</script>
+</body>
+</html>

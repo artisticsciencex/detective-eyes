@@ -1,0 +1,190 @@
+condition,metric,metric_label,rating,count,denominator,share
+G2,enjoyment,Enjoyment,1,8,48,0.16666666666666666
+G2,enjoyment,Enjoyment,2,6,48,0.125
+G2,enjoyment,Enjoyment,3,7,48,0.14583333333333334
+G2,enjoyment,Enjoyment,4,12,48,0.25
+G2,enjoyment,Enjoyment,5,7,48,0.14583333333333334
+G2,enjoyment,Enjoyment,6,6,48,0.125
+G2,enjoyment,Enjoyment,7,2,48,0.041666666666666664
+MONO,enjoyment,Enjoyment,1,7,48,0.14583333333333334
+MONO,enjoyment,Enjoyment,2,8,48,0.16666666666666666
+MONO,enjoyment,Enjoyment,3,10,48,0.20833333333333334
+MONO,enjoyment,Enjoyment,4,7,48,0.14583333333333334
+MONO,enjoyment,Enjoyment,5,7,48,0.14583333333333334
+MONO,enjoyment,Enjoyment,6,8,48,0.16666666666666666
+MONO,enjoyment,Enjoyment,7,1,48,0.020833333333333332
+FACTUAL,enjoyment,Enjoyment,1,8,48,0.16666666666666666
+FACTUAL,enjoyment,Enjoyment,2,11,48,0.22916666666666666
+FACTUAL,enjoyment,Enjoyment,3,11,48,0.22916666666666666
+FACTUAL,enjoyment,Enjoyment,4,4,48,0.08333333333333333
+FACTUAL,enjoyment,Enjoyment,5,9,48,0.1875
+FACTUAL,enjoyment,Enjoyment,6,2,48,0.041666666666666664
+FACTUAL,enjoyment,Enjoyment,7,3,48,0.0625
+G2,anticipation,Wanted to know what came next,1,6,48,0.125
+G2,anticipation,Wanted to know what came next,2,6,48,0.125
+G2,anticipation,Wanted to know what came next,3,7,48,0.14583333333333334
+G2,anticipation,Wanted to know what came next,4,7,48,0.14583333333333334
+G2,anticipation,Wanted to know what came next,5,11,48,0.22916666666666666
+G2,anticipation,Wanted to know what came next,6,9,48,0.1875
+G2,anticipation,Wanted to know what came next,7,2,48,0.041666666666666664
+MONO,anticipation,Wanted to know what came next,1,5,48,0.10416666666666667
+MONO,anticipation,Wanted to know what came next,2,9,48,0.1875
+MONO,anticipation,Wanted to know what came next,3,4,48,0.08333333333333333
+MONO,anticipation,Wanted to know what came next,4,9,48,0.1875
+MONO,anticipation,Wanted to know what came next,5,14,48,0.2916666666666667
+MONO,anticipation,Wanted to know what came next,6,5,48,0.10416666666666667
+MONO,anticipation,Wanted to know what came next,7,2,48,0.041666666666666664
+FACTUAL,anticipation,Wanted to know what came next,1,11,48,0.22916666666666666
+FACTUAL,anticipation,Wanted to know what came next,2,11,48,0.22916666666666666
+FACTUAL,anticipation,Wanted to know what came next,3,3,48,0.0625
+FACTUAL,anticipation,Wanted to know what came next,4,7,48,0.14583333333333334
+FACTUAL,anticipation,Wanted to know what came next,5,9,48,0.1875
+FACTUAL,anticipation,Wanted to know what came next,6,6,48,0.125
+FACTUAL,anticipation,Wanted to know what came next,7,1,48,0.020833333333333332
+G2,followable_story,Followable story/account,1,8,48,0.16666666666666666
+G2,followable_story,Followable story/account,2,6,48,0.125
+G2,followable_story,Followable story/account,3,2,48,0.041666666666666664
+G2,followable_story,Followable story/account,4,9,48,0.1875
+G2,followable_story,Followable story/account,5,10,48,0.20833333333333334
+G2,followable_story,Followable story/account,6,8,48,0.16666666666666666
+G2,followable_story,Followable story/account,7,5,48,0.10416666666666667
+MONO,followable_story,Followable story/account,1,6,48,0.125
+MONO,followable_story,Followable story/account,2,10,48,0.20833333333333334
+MONO,followable_story,Followable story/account,3,4,48,0.08333333333333333
+MONO,followable_story,Followable story/account,4,9,48,0.1875
+MONO,followable_story,Followable story/account,5,4,48,0.08333333333333333
+MONO,followable_story,Followable story/account,6,12,48,0.25
+MONO,followable_story,Followable story/account,7,3,48,0.0625
+FACTUAL,followable_story,Followable story/account,1,7,48,0.14583333333333334
+FACTUAL,followable_story,Followable story/account,2,8,48,0.16666666666666666
+FACTUAL,followable_story,Followable story/account,3,13,48,0.2708333333333333
+FACTUAL,followable_story,Followable story/account,4,5,48,0.10416666666666667
+FACTUAL,followable_story,Followable story/account,5,7,48,0.14583333333333334
+FACTUAL,followable_story,Followable story/account,6,4,48,0.08333333333333333
+FACTUAL,followable_story,Followable story/account,7,4,48,0.08333333333333333
+G2,carryforward,Earlier developments carried forward,1,5,48,0.10416666666666667
+G2,carryforward,Earlier developments carried forward,2,7,48,0.14583333333333334
+G2,carryforward,Earlier developments carried forward,3,6,48,0.125
+G2,carryforward,Earlier developments carried forward,4,10,48,0.20833333333333334
+G2,carryforward,Earlier developments carried forward,5,15,48,0.3125
+G2,carryforward,Earlier developments carried forward,6,2,48,0.041666666666666664
+G2,carryforward,Earlier developments carried forward,7,3,48,0.0625
+MONO,carryforward,Earlier developments carried forward,1,6,48,0.125
+MONO,carryforward,Earlier developments carried forward,2,10,48,0.20833333333333334
+MONO,carryforward,Earlier developments carried forward,3,5,48,0.10416666666666667
+MONO,carryforward,Earlier developments carried forward,4,4,48,0.08333333333333333
+MONO,carryforward,Earlier developments carried forward,5,13,48,0.2708333333333333
+MONO,carryforward,Earlier developments carried forward,6,8,48,0.16666666666666666
+MONO,carryforward,Earlier developments carried forward,7,2,48,0.041666666666666664
+FACTUAL,carryforward,Earlier developments carried forward,1,8,48,0.16666666666666666
+FACTUAL,carryforward,Earlier developments carried forward,2,9,48,0.1875
+FACTUAL,carryforward,Earlier developments carried forward,3,10,48,0.20833333333333334
+FACTUAL,carryforward,Earlier developments carried forward,4,9,48,0.1875
+FACTUAL,carryforward,Earlier developments carried forward,5,7,48,0.14583333333333334
+FACTUAL,carryforward,Earlier developments carried forward,6,3,48,0.0625
+FACTUAL,carryforward,Earlier developments carried forward,7,2,48,0.041666666666666664
+G2,scene_influence,Visible scene shaped development,1,7,48,0.14583333333333334
+G2,scene_influence,Visible scene shaped development,2,8,48,0.16666666666666666
+G2,scene_influence,Visible scene shaped development,3,5,48,0.10416666666666667
+G2,scene_influence,Visible scene shaped development,4,10,48,0.20833333333333334
+G2,scene_influence,Visible scene shaped development,5,10,48,0.20833333333333334
+G2,scene_influence,Visible scene shaped development,6,5,48,0.10416666666666667
+G2,scene_influence,Visible scene shaped development,7,3,48,0.0625
+MONO,scene_influence,Visible scene shaped development,1,5,48,0.10416666666666667
+MONO,scene_influence,Visible scene shaped development,2,6,48,0.125
+MONO,scene_influence,Visible scene shaped development,3,6,48,0.125
+MONO,scene_influence,Visible scene shaped development,4,10,48,0.20833333333333334
+MONO,scene_influence,Visible scene shaped development,5,7,48,0.14583333333333334
+MONO,scene_influence,Visible scene shaped development,6,10,48,0.20833333333333334
+MONO,scene_influence,Visible scene shaped development,7,4,48,0.08333333333333333
+FACTUAL,scene_influence,Visible scene shaped development,1,4,48,0.08333333333333333
+FACTUAL,scene_influence,Visible scene shaped development,2,8,48,0.16666666666666666
+FACTUAL,scene_influence,Visible scene shaped development,3,8,48,0.16666666666666666
+FACTUAL,scene_influence,Visible scene shaped development,4,10,48,0.20833333333333334
+FACTUAL,scene_influence,Visible scene shaped development,5,8,48,0.16666666666666666
+FACTUAL,scene_influence,Visible scene shaped development,6,7,48,0.14583333333333334
+FACTUAL,scene_influence,Visible scene shaped development,7,3,48,0.0625
+G2,minor_significance,Minor details felt significant,1,3,48,0.0625
+G2,minor_significance,Minor details felt significant,2,4,48,0.08333333333333333
+G2,minor_significance,Minor details felt significant,3,6,48,0.125
+G2,minor_significance,Minor details felt significant,4,9,48,0.1875
+G2,minor_significance,Minor details felt significant,5,12,48,0.25
+G2,minor_significance,Minor details felt significant,6,6,48,0.125
+G2,minor_significance,Minor details felt significant,7,8,48,0.16666666666666666
+MONO,minor_significance,Minor details felt significant,1,3,48,0.0625
+MONO,minor_significance,Minor details felt significant,2,6,48,0.125
+MONO,minor_significance,Minor details felt significant,3,5,48,0.10416666666666667
+MONO,minor_significance,Minor details felt significant,4,6,48,0.125
+MONO,minor_significance,Minor details felt significant,5,11,48,0.22916666666666666
+MONO,minor_significance,Minor details felt significant,6,9,48,0.1875
+MONO,minor_significance,Minor details felt significant,7,8,48,0.16666666666666666
+FACTUAL,minor_significance,Minor details felt significant,1,5,48,0.10416666666666667
+FACTUAL,minor_significance,Minor details felt significant,2,8,48,0.16666666666666666
+FACTUAL,minor_significance,Minor details felt significant,3,7,48,0.14583333333333334
+FACTUAL,minor_significance,Minor details felt significant,4,8,48,0.16666666666666666
+FACTUAL,minor_significance,Minor details felt significant,5,7,48,0.14583333333333334
+FACTUAL,minor_significance,Minor details felt significant,6,8,48,0.16666666666666666
+FACTUAL,minor_significance,Minor details felt significant,7,5,48,0.10416666666666667
+G2,repetitiveness,Repetitive/formulaic (higher is worse),1,4,48,0.08333333333333333
+G2,repetitiveness,Repetitive/formulaic (higher is worse),2,6,48,0.125
+G2,repetitiveness,Repetitive/formulaic (higher is worse),3,10,48,0.20833333333333334
+G2,repetitiveness,Repetitive/formulaic (higher is worse),4,8,48,0.16666666666666666
+G2,repetitiveness,Repetitive/formulaic (higher is worse),5,8,48,0.16666666666666666
+G2,repetitiveness,Repetitive/formulaic (higher is worse),6,8,48,0.16666666666666666
+G2,repetitiveness,Repetitive/formulaic (higher is worse),7,4,48,0.08333333333333333
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),1,4,48,0.08333333333333333
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),2,8,48,0.16666666666666666
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),3,7,48,0.14583333333333334
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),4,7,48,0.14583333333333334
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),5,11,48,0.22916666666666666
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),6,5,48,0.10416666666666667
+MONO,repetitiveness,Repetitive/formulaic (higher is worse),7,6,48,0.125
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),1,2,48,0.041666666666666664
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),2,2,48,0.041666666666666664
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),3,3,48,0.0625
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),4,8,48,0.16666666666666666
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),5,15,48,0.3125
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),6,9,48,0.1875
+FACTUAL,repetitiveness,Repetitive/formulaic (higher is worse),7,9,48,0.1875
+G2,natural_scene_connection,Naturally connected to the scene,1,7,48,0.14583333333333334
+G2,natural_scene_connection,Naturally connected to the scene,2,11,48,0.22916666666666666
+G2,natural_scene_connection,Naturally connected to the scene,3,5,48,0.10416666666666667
+G2,natural_scene_connection,Naturally connected to the scene,4,6,48,0.125
+G2,natural_scene_connection,Naturally connected to the scene,5,9,48,0.1875
+G2,natural_scene_connection,Naturally connected to the scene,6,8,48,0.16666666666666666
+G2,natural_scene_connection,Naturally connected to the scene,7,2,48,0.041666666666666664
+MONO,natural_scene_connection,Naturally connected to the scene,1,10,48,0.20833333333333334
+MONO,natural_scene_connection,Naturally connected to the scene,2,4,48,0.08333333333333333
+MONO,natural_scene_connection,Naturally connected to the scene,3,8,48,0.16666666666666666
+MONO,natural_scene_connection,Naturally connected to the scene,4,5,48,0.10416666666666667
+MONO,natural_scene_connection,Naturally connected to the scene,5,11,48,0.22916666666666666
+MONO,natural_scene_connection,Naturally connected to the scene,6,6,48,0.125
+MONO,natural_scene_connection,Naturally connected to the scene,7,4,48,0.08333333333333333
+FACTUAL,natural_scene_connection,Naturally connected to the scene,1,6,48,0.125
+FACTUAL,natural_scene_connection,Naturally connected to the scene,2,8,48,0.16666666666666666
+FACTUAL,natural_scene_connection,Naturally connected to the scene,3,7,48,0.14583333333333334
+FACTUAL,natural_scene_connection,Naturally connected to the scene,4,10,48,0.20833333333333334
+FACTUAL,natural_scene_connection,Naturally connected to the scene,5,9,48,0.1875
+FACTUAL,natural_scene_connection,Naturally connected to the scene,6,5,48,0.10416666666666667
+FACTUAL,natural_scene_connection,Naturally connected to the scene,7,3,48,0.0625
+G2,beyond_visible_content,Content beyond what was directly visible,1,3,48,0.0625
+G2,beyond_visible_content,Content beyond what was directly visible,2,4,48,0.08333333333333333
+G2,beyond_visible_content,Content beyond what was directly visible,3,3,48,0.0625
+G2,beyond_visible_content,Content beyond what was directly visible,4,8,48,0.16666666666666666
+G2,beyond_visible_content,Content beyond what was directly visible,5,9,48,0.1875
+G2,beyond_visible_content,Content beyond what was directly visible,6,10,48,0.20833333333333334
+G2,beyond_visible_content,Content beyond what was directly visible,7,11,48,0.22916666666666666
+MONO,beyond_visible_content,Content beyond what was directly visible,1,1,48,0.020833333333333332
+MONO,beyond_visible_content,Content beyond what was directly visible,2,10,48,0.20833333333333334
+MONO,beyond_visible_content,Content beyond what was directly visible,3,3,48,0.0625
+MONO,beyond_visible_content,Content beyond what was directly visible,4,9,48,0.1875
+MONO,beyond_visible_content,Content beyond what was directly visible,5,10,48,0.20833333333333334
+MONO,beyond_visible_content,Content beyond what was directly visible,6,4,48,0.08333333333333333
+MONO,beyond_visible_content,Content beyond what was directly visible,7,11,48,0.22916666666666666
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,1,11,48,0.22916666666666666
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,2,6,48,0.125
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,3,8,48,0.16666666666666666
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,4,11,48,0.22916666666666666
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,5,3,48,0.0625
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,6,6,48,0.125
+FACTUAL,beyond_visible_content,Content beyond what was directly visible,7,3,48,0.0625

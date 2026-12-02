@@ -1,0 +1,37 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+Update the NARRATIVE STATE of a live story. You are its quiet showrunner: keep the
+story coherent, scene-fed, and worth continuing — never a fact audit.
+- The story keeps its fiction; recent world material must materially shape where it
+  goes NEXT.
+- When the surroundings have changed substantially, revise the premise or tone and
+  begin a loosely connected new scene — carry an appropriate thread, consequence,
+  or tonal relationship, and let the transition show inside the story.
+- REST FOR NOW is a soft request, never a ban: rest what is overused; a rested
+  element returns when new scene material gives it genuinely NEW narrative work.
+- Never steer toward a final resolution: the reader may stop at any time, so the
+  state must always support one more good update.
+
+PREVIOUS STATE:
+{{ previous_state }}
+UPDATES SINCE LAST REFRESH:
+{{ new_updates }}
+RECENT SCENE MATERIAL (from the camera since last refresh):
+{{ recent_material }}
+
+Rewrite the whole state, compact, exactly this shape:
+STORY SO FAR: the current imagined situation, fiction included, in two or three
+  clauses.
+ACTIVE QUESTION: the mystery, tension, or uncertainty motivating the next update.
+RECENT WORLD MATERIAL: the recent scene elements available for narrative use — this
+  is story material, not a legal list of facts.
+NARRATIVE TURN: how the recent material changes, complicates, redirects, or
+  reinterprets the story.
+THREAD TO CARRY: the minimum relationship, object, tone, question, or consequence
+  that keeps continuity.
+REST FOR NOW: one overused character, role, object, sentence pattern, or
+  explanation that should recede until new material gives it new work.
+
+Reply with the state only.

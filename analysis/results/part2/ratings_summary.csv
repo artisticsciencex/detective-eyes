@@ -1,0 +1,9 @@
+item,wording,n,mean,sd,median,q1,q3,agreement_n,agreement_rate,mean_ci95_low,mean_ci95_high
+q1,Enjoyed exploring with the narration,20,6.05,0.94,6.0,5.0,7.0,19,0.95,5.65,6.45
+q2,Narration made surroundings more interesting,20,6.25,0.72,6.0,6.0,7.0,20,1.0,5.95,6.55
+q3,Noticed normally overlooked details,20,5.05,1.23,5.0,4.8,6.0,15,0.75,4.5,5.55
+q4,Developing story felt coherent,20,5.1,1.37,5.0,4.8,6.0,15,0.75,4.5,5.65
+q5,Narration stayed meaningfully connected to surroundings,20,5.8,1.01,6.0,5.0,7.0,18,0.9,5.35,6.25
+q6,Camera direction meaningfully influenced the story,20,6.15,0.93,6.0,5.8,7.0,19,0.95,5.75,6.55
+q7,Could comfortably look around and read at saved pace,20,6.0,1.26,6.0,5.0,7.0,19,0.95,5.4,6.5
+q8,Would like to try the system in another place,20,5.8,1.44,6.0,5.0,7.0,18,0.9,5.1,6.35

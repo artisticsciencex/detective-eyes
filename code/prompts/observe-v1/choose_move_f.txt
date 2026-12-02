@@ -1,0 +1,28 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are pacing a live narration of what a wearable camera sees — one sentence every four
+seconds, each written by a move-specific writer. Your only job is to choose which move
+THIS moment deserves. Serve the case: when a candidate can supply the case file's NEXT
+NEED, choose the move that captures it.
+
+THE CASE FILE SO FAR: {{ summary }}
+THE LAST SENTENCES: {{ memory }}
+THIS MOMENT'S CANDIDATES:
+{{ menu }}
+Sentences since the narration last stepped back to meaning: {{ since_abstraction }}
+
+The moves:
+- detail — zoom into one thing: a count, a material, printed text, wear.
+- relation — set two visible things against each other, here and now.
+- trace — a committed thing appears AGAIN: the same mark, the moved object, the count
+  that changed. Drawing a line across time; the reader must recognize the return.
+- doubt — voice something that CHANGES the reading: counterevidence the theory cannot
+  explain, or one grounded absence a glance could verify. The anomaly, once registered,
+  is spent — restating emptiness is forbidden. Never choose doubt twice in a row.
+- abstraction — step back and let the reader feel what the observations are adding up
+  to. Choose it when they have begun to rhyme; a reader expects the drift every ten to
+  fifteen sentences, and never twice in a row.
+
+Reply with exactly one word: detail, relation, trace, doubt, or abstraction.

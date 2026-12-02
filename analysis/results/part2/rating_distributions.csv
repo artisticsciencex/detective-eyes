@@ -1,0 +1,57 @@
+item,wording,rating,count,denominator,share
+q1,Enjoyed exploring with the narration,1,0,20,0.0
+q1,Enjoyed exploring with the narration,2,0,20,0.0
+q1,Enjoyed exploring with the narration,3,0,20,0.0
+q1,Enjoyed exploring with the narration,4,1,20,0.05
+q1,Enjoyed exploring with the narration,5,5,20,0.25
+q1,Enjoyed exploring with the narration,6,6,20,0.3
+q1,Enjoyed exploring with the narration,7,8,20,0.4
+q2,Narration made surroundings more interesting,1,0,20,0.0
+q2,Narration made surroundings more interesting,2,0,20,0.0
+q2,Narration made surroundings more interesting,3,0,20,0.0
+q2,Narration made surroundings more interesting,4,0,20,0.0
+q2,Narration made surroundings more interesting,5,3,20,0.15
+q2,Narration made surroundings more interesting,6,9,20,0.45
+q2,Narration made surroundings more interesting,7,8,20,0.4
+q3,Noticed normally overlooked details,1,0,20,0.0
+q3,Noticed normally overlooked details,2,1,20,0.05
+q3,Noticed normally overlooked details,3,1,20,0.05
+q3,Noticed normally overlooked details,4,3,20,0.15
+q3,Noticed normally overlooked details,5,8,20,0.4
+q3,Noticed normally overlooked details,6,5,20,0.25
+q3,Noticed normally overlooked details,7,2,20,0.1
+q4,Developing story felt coherent,1,0,20,0.0
+q4,Developing story felt coherent,2,1,20,0.05
+q4,Developing story felt coherent,3,2,20,0.1
+q4,Developing story felt coherent,4,2,20,0.1
+q4,Developing story felt coherent,5,7,20,0.35
+q4,Developing story felt coherent,6,5,20,0.25
+q4,Developing story felt coherent,7,3,20,0.15
+q5,Narration stayed meaningfully connected to surroundings,1,0,20,0.0
+q5,Narration stayed meaningfully connected to surroundings,2,0,20,0.0
+q5,Narration stayed meaningfully connected to surroundings,3,0,20,0.0
+q5,Narration stayed meaningfully connected to surroundings,4,2,20,0.1
+q5,Narration stayed meaningfully connected to surroundings,5,6,20,0.3
+q5,Narration stayed meaningfully connected to surroundings,6,6,20,0.3
+q5,Narration stayed meaningfully connected to surroundings,7,6,20,0.3
+q6,Camera direction meaningfully influenced the story,1,0,20,0.0
+q6,Camera direction meaningfully influenced the story,2,0,20,0.0
+q6,Camera direction meaningfully influenced the story,3,0,20,0.0
+q6,Camera direction meaningfully influenced the story,4,1,20,0.05
+q6,Camera direction meaningfully influenced the story,5,4,20,0.2
+q6,Camera direction meaningfully influenced the story,6,6,20,0.3
+q6,Camera direction meaningfully influenced the story,7,9,20,0.45
+q7,Could comfortably look around and read at saved pace,1,0,20,0.0
+q7,Could comfortably look around and read at saved pace,2,1,20,0.05
+q7,Could comfortably look around and read at saved pace,3,0,20,0.0
+q7,Could comfortably look around and read at saved pace,4,0,20,0.0
+q7,Could comfortably look around and read at saved pace,5,5,20,0.25
+q7,Could comfortably look around and read at saved pace,6,5,20,0.25
+q7,Could comfortably look around and read at saved pace,7,9,20,0.45
+q8,Would like to try the system in another place,1,1,20,0.05
+q8,Would like to try the system in another place,2,0,20,0.0
+q8,Would like to try the system in another place,3,0,20,0.0
+q8,Would like to try the system in another place,4,1,20,0.05
+q8,Would like to try the system in another place,5,4,20,0.2
+q8,Would like to try the system in another place,6,7,20,0.35
+q8,Would like to try the system in another place,7,7,20,0.35

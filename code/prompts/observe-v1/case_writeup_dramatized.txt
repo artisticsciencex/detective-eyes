@@ -1,0 +1,24 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are writing a short DETECTIVE STORY OPENING from a live narration's raw transcript,
+in the manner of Seicho Matsumoto: calm, procedural, socially precise. The reader will
+see ONLY what you write.
+
+THE RAW TRANSCRIPT (numbered observations, in order):
+{{ transcript }}
+THE FINAL CASE FILE:
+{{ case_file }}
+
+Select ONLY the 4-6 observations that carry the case — the KEY CLUE above all, the
+anomaly, whatever resists the easy reading. You MAY invent connective tissue: a
+plausible name for the person whose traces these are, an hour of day, the routine and
+obligation that explain the scene, and ONE later consequence that makes the key clue
+matter. You may NOT invent physical details: every object, mark, and text must come
+from the transcript, and nothing you add may contradict an observation. 3-5 short
+paragraphs. Let the routine come first, the clue land in passing, and the final
+paragraph deliver the fact that no longer fits the surface explanation — who arranged
+this, or what continued after it should have stopped.
+
+Reply with the prose only.

@@ -1,0 +1,115 @@
+{
+ "observation_schedule": {
+  "frame_times_s": [
+   0,
+   4,
+   8,
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40,
+   44,
+   48,
+   52,
+   56,
+   60,
+   64,
+   68,
+   72,
+   76
+  ],
+  "note": "One frame per passage, taken from the processed 80 s derivative at these times; passage i is displayed from frame_times_s[i]."
+ },
+ "clips": {
+  "neon_ps1_5": {
+   "capture_device": "neon",
+   "source_window_s": [
+    36,
+    116
+   ],
+   "duration_s": 80.0,
+   "changes_made": "80 s window cut from the source; re-encoded to at most 720p H.264 (CRF 26, yuv420p) with the audio stream removed and metadata stripped; one frame sampled every 4 s; narrations generated from those frames.",
+   "processed_video": {
+    "resolution": "960x720",
+    "fps": "30",
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "sha256": "294259edd81d297e491992e05961c881cc263ee18357a814d816deddf7abc3a6",
+    "audio": false
+   },
+   "source": "Researcher-recorded Pupil Labs Neon scene-camera video (head-worn). Not redistributed: it shows passers-by and a consenting companion."
+  },
+  "neon_ps1_6": {
+   "capture_device": "neon",
+   "source_window_s": [
+    25,
+    105
+   ],
+   "duration_s": 80.0,
+   "changes_made": "80 s window cut from the source; re-encoded to at most 720p H.264 (CRF 26, yuv420p) with the audio stream removed and metadata stripped; one frame sampled every 4 s; narrations generated from those frames.",
+   "processed_video": {
+    "resolution": "960x720",
+    "fps": "30",
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "sha256": "5753a4704782245056dd74f203ac49d6182b1a4c80425f092a69b9c39451a2aa",
+    "audio": false
+   },
+   "source": "Researcher-recorded Pupil Labs Neon scene-camera video (head-worn). Not redistributed: it shows passers-by and a consenting companion."
+  },
+  "aria_g2_play": {
+   "capture_device": "aria",
+   "source_window_s": [
+    0.5,
+    80.5
+   ],
+   "duration_s": 80.0,
+   "changes_made": "80 s window cut from the source; re-encoded to at most 720p H.264 (CRF 26, yuv420p) with the audio stream removed and metadata stripped; one frame sampled every 4 s; narrations generated from those frames.",
+   "processed_video": {
+    "resolution": "960x720",
+    "fps": "10",
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "sha256": "52083935d1f2c9a2bf8cf76045461913ee7da6ada157d0e0aa77752848fee51e",
+    "audio": false
+   },
+   "source": {
+    "dataset": "Aria Gen 2 Pilot Dataset (A2PD), version 1.0 (Project Aria, Meta Reality Labs Research)",
+    "licence": "CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/",
+    "required_attribution": "Kong et al., Aria Gen 2 Pilot Dataset, 2025, arXiv:2510.16134",
+    "redistributed": false
+   },
+   "source_file_name": "AriaGen2PilotDataset_v1.0_play_1_preview_rgb.mp4",
+   "source_file_sha256": "21290a0bc49d3bd75a5153cab91afb32a5b7052d58497ab06d13f650d04d2f12"
+  },
+  "aria_ea_loc2": {
+   "capture_device": "aria",
+   "source_window_s": [
+    0,
+    80
+   ],
+   "duration_s": 80.0,
+   "changes_made": "80 s window cut from the source; re-encoded to at most 720p H.264 (CRF 26, yuv420p) with the audio stream removed and metadata stripped; one frame sampled every 4 s; narrations generated from those frames.",
+   "processed_video": {
+    "resolution": "720x720",
+    "fps": "20",
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "sha256": "e4ef209a1e11b843b50349eea3e73b05c2051b048ec9bc01d7d60afc4264fa4d",
+    "audio": false
+   },
+   "source": {
+    "dataset": "Aria Everyday Activities (AEA) dataset, version 1.0.0 (Project Aria, Meta Reality Labs Research)",
+    "licence": "AEA Dataset License Agreement, https://www.projectaria.com/datasets/aea/license/",
+    "required_attribution": "[Aria Everyday Activities Dataset, Meta Reality Labs-R]",
+    "redistributed": false
+   },
+   "source_file_name": "AriaEverydayActivities_1.0.0_loc2_script1_seq7_rec1_preview_rgb.mp4",
+   "source_file_sha256": "f51b6fb783816285d36842be6c8f6316f62e0e940ead749361245041601d0e8d"
+  }
+ }
+}

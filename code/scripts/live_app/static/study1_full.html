@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Narrated Scene Study</title>
+<style>
+  /* Confirmatory N=48 study page (corrected validation-feedback
+     implementation inherited in full); flow per
+     docs/design/study1_full_n48_v1.md:
+     consent -> instructions -> V1 -> ratings -> interstitial -> V2 ->
+     ratings -> interstitial -> V3 -> ratings -> best/worst + why ->
+     attention -> demographics -> debrief -> code. Desktop, English,
+     current-sentence-only overlay; no running text history. */
+  html, body { min-height:100dvh; height:100%; padding:0; margin:0;
+    box-sizing:border-box; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    background-color:#000; color:#fff; }
+  :focus-visible { outline:3px solid #fff; outline-offset:2px; }
+
+  .screen { position:fixed; inset:0; z-index:50; overflow-y:auto;
+    background:rgba(0,0,0,.92); padding:6vh 6vw 8vh; }
+  .screen-inner { max-width:42rem; margin:0 auto; }
+  h1.title { font-weight:900; letter-spacing:.1em; text-align:center;
+    font-size:clamp(26px,7vw,44px); margin:0 0 18px;
+    background:linear-gradient(to right,#e5e7eb,#fff,#d1d5db);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 15px rgba(255,255,255,.5)); }
+  .screen p, .screen li { color:#d1d5db; font-size:15px; line-height:1.6; }
+  .screen b { color:#fff; }
+  .consentrow { display:flex; gap:12px; align-items:flex-start; margin:22px 0;
+    font-size:15px; color:#d1d5db; }
+  .consentrow input { width:20px; height:20px; margin-top:1px; accent-color:#fff; }
+  .cta { display:block; width:100%; background:#fff; color:#000; border:0;
+    font-family:inherit; font-weight:900; font-size:17px; padding:16px;
+    border-radius:.5rem; letter-spacing:.2em; text-transform:uppercase;
+    cursor:pointer; box-shadow:0 0 20px rgba(255,255,255,.4);
+    transition:transform .15s; }
+  .cta:active { transform:scale(.95); }
+  .cta:disabled { opacity:.35; cursor:default; box-shadow:none; }
+  .linkbtn { background:none; border:0; color:#9ca3af; font-family:inherit;
+    font-size:14px; text-decoration:underline; cursor:pointer; padding:8px 0; }
+  /* Validation feedback (correction pass 2026-07-25): messages are
+     >=17px, high-contrast, and never rely on red alone (warning
+     glyph + strong border + light error background). */
+  .errmsg, .qerr { color:#fecaca; font-weight:700; font-size:17px;
+    line-height:1.45; margin:10px 0 0; }
+  .qerr:empty { margin:0; }
+  .qerr:not(:empty)::before, .errmsg:not(:empty)::before {
+    content:"\26A0\FE0E  "; color:#fca5a5; }
+  .vsummary { border:3px solid #f87171;
+    background:rgba(127,29,29,.55); color:#fff; font-size:17.5px;
+    font-weight:700; line-height:1.5; border-radius:.5rem;
+    padding:14px 16px; margin:0 0 22px; }
+  .vsummary::before { content:"\26A0\FE0E  "; }
+  .vsummary[hidden] { display:none; }
+  .q-invalid { border:3px solid #f87171 !important;
+    background:rgba(248,113,113,.10) !important;
+    border-radius:.5rem; }
+  fieldset.q.q-invalid { padding:12px; }
+  fieldset.q, label.fl, textarea, select, .vsummary {
+    scroll-margin-top:70px; }
+  .infobox { border:1px solid #6b7280; border-radius:.5rem;
+    padding:16px 18px; margin:18px 0; color:#e5e7eb; font-size:15px;
+    line-height:1.6; }
+
+  #stage { position:fixed; inset:0; background:#000; display:none; }
+  #vid { object-fit:contain; width:100vw; height:100dvh;
+    filter:contrast(1.1) brightness(0.8) saturate(0.7); }
+  #vignette { position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle, transparent 40%, rgba(0,0,0,.85) 120%); }
+  #hud { position:absolute; inset:0; display:flex; align-items:flex-end;
+    justify-content:center; padding:0 24px 12vh; pointer-events:none; }
+  #hud-top { position:absolute; top:calc(18px + env(safe-area-inset-top));
+    left:24px; right:24px; display:flex; justify-content:space-between;
+    align-items:flex-start; }
+  #status-container { display:flex; align-items:center; color:#fff;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px;
+    background:rgba(0,0,0,.5); padding:6px 12px; border-radius:9999px;
+    border:1px solid #374151; }
+  #rec-dot { width:10px; height:10px; background:#ef4444; border-radius:9999px;
+    margin-right:8px; }
+  @keyframes rec-blink { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+  .animate-blink { animation:rec-blink 1.2s ease-in-out infinite; }
+  #status-text { letter-spacing:.1em; }
+  .pill { pointer-events:auto; background:rgba(0,0,0,.5); color:#fff;
+    border:1px solid #6b7280; border-radius:9999px; font-family:inherit;
+    font-size:12px; font-weight:700; padding:8px 16px; cursor:pointer; }
+  /* Current sentence ONLY — nothing accumulates on screen. */
+  #story-text { max-width:64rem; font-size:clamp(20px,5vw,34px);
+    line-height:1.3; font-weight:700; color:#fff; margin:0;
+    text-align:center;
+    text-shadow:0 0 5px rgba(0,0,0,1),0 0 10px rgba(0,0,0,1),
+      0 0 20px rgba(255,255,255,.4),0 0 40px rgba(255,255,255,.2); }
+  #progresstrack { position:absolute; left:0; right:0; bottom:0; height:4px;
+    background:rgba(255,255,255,.15); z-index:30; pointer-events:none; }
+  #progressline { position:absolute; left:0; bottom:0; height:4px; width:0%;
+    background:rgba(255,255,255,.9); z-index:31; pointer-events:none;
+    box-shadow:0 0 6px rgba(255,255,255,.6), 0 0 12px rgba(255,255,255,.3); }
+  #viderr { position:absolute; inset:0; display:none; flex-direction:column;
+    gap:16px; align-items:center; justify-content:center; text-align:center;
+    background:rgba(0,0,0,.85); padding:8vw; }
+  #viderr p { color:#d1d5db; font-size:15px; }
+
+  fieldset.q { border:0; padding:0; margin:24px 0; min-width:0; }
+  fieldset.q legend { float:left; width:100%; font-size:17px;
+    font-weight:700; color:#fff; line-height:1.4; margin:0 0 10px;
+    padding:0; }
+  fieldset.q legend + * { clear:both; }
+  .note { color:#9ca3af; font-size:14px; margin:-4px 0 10px; }
+  .scale { display:flex; gap:6px; }
+  .opt { flex:1; margin:0; }
+  .opt input, .optline input { position:absolute; opacity:0;
+    width:1px; height:1px; }
+  .opt span { display:block; text-align:center; padding:13px 0;
+    background:#000; color:#d1d5db; border:2px solid #374151;
+    border-radius:.5rem; font-weight:700; font-size:16px; cursor:pointer; }
+  .opt input:checked + span { background:#fff; color:#000; border-color:#fff; }
+  .opt input:focus-visible + span, .optline input:focus-visible + span {
+    outline:3px solid #fff; outline-offset:2px; }
+  .ends { display:flex; justify-content:space-between; font-size:14.5px;
+    color:#d1d5db; margin-top:8px; }
+  .optline { display:block; margin:0 0 10px; }
+  .optline span { display:block; padding:14px 16px; background:#000;
+    color:#d1d5db; border:2px solid #374151; border-radius:.5rem;
+    font-weight:700; font-size:16px; cursor:pointer; }
+  .optline input:checked + span { background:#fff; color:#000;
+    border-color:#fff; }
+  label.fl { display:block; font-size:17px; font-weight:700; color:#fff;
+    line-height:1.4; margin:24px 0 10px; }
+  textarea, select, input[type=text] { width:100%; background:#000;
+    color:#fff; border:2px solid #374151; border-radius:.5rem; padding:14px;
+    font-family:inherit; font-size:16px; outline:none; }
+  select { font-weight:700; }
+  #whycount { color:#9ca3af; font-size:14px; margin-top:6px; }
+
+  #codecard { background:#fdf6e3; color:#2c3e50; border-radius:.75rem;
+    box-shadow:inset 0 0 50px rgba(0,0,0,.1), 0 25px 50px rgba(0,0,0,.5);
+    background-image:radial-gradient(#d5c39a 1px, transparent 1px);
+    background-size:20px 20px; max-width:32rem; margin:8vh auto 0;
+    padding:44px 36px; text-align:center; }
+  #codecard h2 { font-weight:900; color:#111827; letter-spacing:.05em;
+    border-bottom:2px solid #9ca3af; display:inline-block;
+    padding-bottom:12px; margin:0 0 18px; font-size:24px; }
+  #codecard p { color:#4b5563; font-size:15px; }
+  #code { font-weight:900; color:#111827; font-size:30px; letter-spacing:.1em; }
+  #returnbtn { background:#111827; color:#fff; border:0; font-family:inherit;
+    font-weight:700; font-size:13px; letter-spacing:.15em;
+    text-transform:uppercase; padding:16px 40px; border-radius:9999px;
+    cursor:pointer; margin-top:28px; box-shadow:0 10px 20px rgba(0,0,0,.3); }
+  #copybtn { background:#fdf6e3; color:#111827; border:2px solid #111827;
+    font-family:inherit; font-weight:700; font-size:13px;
+    letter-spacing:.1em; text-transform:uppercase; padding:10px 24px;
+    border-radius:9999px; cursor:pointer; margin-top:6px; }
+  #copyfeedback { display:block; color:#166534; font-weight:700;
+    font-size:14px; min-height:1.4em; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="consentview"><div class="screen-inner">
+  <h1 class="title">Narrated Scene Study</h1>
+  <!-- translate="no": browser auto-translation would rewrite the
+       text nodes and break the consent hash the server verifies -->
+  <div id="consenttext" translate="no">
+  <p><b>Purpose.</b> This study investigates how different
+  presentations of AI-generated narration affect user experience and
+  judgments.</p>
+  <p><b>What you will do.</b> You will watch the same short pre-recorded
+  scene three times. Each time, a different pre-recorded version of text
+  narration appears over the video. After each version you answer rating
+  questions, then compare the versions, answer one comprehension
+  question, and answer a few demographic questions. The task takes about
+  10&ndash;12 minutes. There is no sound. Both the video and every
+  narration version were generated in advance; nothing is generated
+  live, and none of your responses are sent to an external large
+  language model in this study.</p>
+  <p><b>What is collected.</b> Your ratings, your written answers, your
+  demographic answers, and technical interaction logs (for example: when
+  each video started, ended, or was paused, whether the page was
+  backgrounded, and question timings). No camera, microphone, or
+  location access is requested, and none is used. In addition, an online
+  consent/linkage record is kept consisting of your Prolific PID, the
+  Prolific Study ID, the Session ID, your consent choice, and the
+  consent timestamp. Platform identifiers are stored separately from
+  your research responses.</p>
+  <p><b>Possible discomfort.</b> Watching the same video three times
+  with on-screen text may cause eye strain, fatigue, or boredom, and
+  AI-generated narration can be unexpected and may feel confusing or
+  uncomfortable. You may pause the video to rest, or stop the study at
+  any time.</p>
+  <p><b>Data storage and retention.</b> Research data and consent
+  records are stored in an access-restricted storage area managed by the
+  Interfaculty Initiative in Information Studies, The University of
+  Tokyo. Records are normally retained for ten years following
+  publication of the research results; at the end of that period,
+  electronic records are erased using methods designed to make recovery
+  difficult. The data are used within the ethically approved scope of
+  this research and are not shared as a public dataset; any use or
+  provision to third parties outside that scope would require the
+  further review or consent applicable at that time.</p>
+  <p><b>Voluntary participation, payment, and withdrawal.</b> Taking
+  part is voluntary, and you may stop at any time before submitting by
+  closing this browser page. The core task questions are required for a
+  completed submission, while demographic items may be answered with
+  "Prefer not to say". The reward amount is shown in the Prolific
+  listing and payment is handled through Prolific. You may request
+  withdrawal through Prolific messaging or by contacting the researcher
+  with your Prolific PID; records that remain linkable to you can be
+  deleted on request. Individual deletion may no longer be possible
+  after irreversible anonymization, aggregation, or publication of
+  results.</p>
+  <p><b>Contact.</b> [researcher name removed], [role removed], Interfaculty
+  Initiative in Information Studies, The University of Tokyo.
+  Email: [contact removed; see the paper]</p>
+  <p><b>If you do not wish to take part:</b> declining creates no
+  session, assignment, telemetry, or stored participant record. Simply
+  close this page and return your submission on Prolific (choose "Stop
+  without completing", then "Return submission"). You will not be
+  penalized for returning.</p>
+  </div>
+  <label class="consentrow"><input type="checkbox" id="consentbox">
+    I have read the information above, I am 18 or older, and I agree to
+    take part.</label>
+  <button class="cta" id="consentbtn" disabled>Continue</button>
+  <button class="linkbtn" id="declinebtn">I do not wish to take part</button>
+  <p id="declinemsg" hidden>No session, assignment, telemetry, or stored
+  participant record has been created. Please return your submission on
+  Prolific ("Stop without completing" &rarr; "Return submission") and
+  close this page.</p>
+  <div class="infobox" id="refusalbox" hidden></div>
+  <p class="errmsg" id="starterr" aria-live="polite"></p>
+</div></div>
+
+<div class="screen" id="introview" hidden><div class="screen-inner">
+  <h1 class="title" id="introtitle">Instructions</h1>
+  <div id="introbody">
+  <p id="introfirst">You will watch the same scene three times. Each
+  version presents different text narration over the video: one short
+  update at a time, replacing the previous one. Watch each version from
+  beginning to end. You may pause, but you cannot skip ahead or rewatch.
+  After each version, answer based on what you just experienced. The
+  video has no sound.</p>
+  <p id="introagain" hidden>Take a moment before the next version. It is
+  the same scene again, with different narration. When you are ready,
+  continue.</p>
+  </div>
+  <button class="cta" id="introbtn">Start Version 1</button>
+</div></div>
+
+<div id="stage">
+  <video id="vid" playsinline muted preload="auto"></video>
+  <div id="vignette"></div>
+  <div id="hud">
+    <div id="hud-top">
+      <div id="status-container">
+        <span id="rec-dot" class="animate-blink"></span>
+        <span id="status-text">VERSION 1</span>
+      </div>
+      <button class="pill" id="pausebtn">Pause</button>
+    </div>
+    <p id="story-text" aria-live="polite"></p>
+  </div>
+  <div id="viderr">
+    <p>The video stopped loading — this can happen on a weak connection.</p>
+    <button class="pill" id="vidretry">Reload video</button>
+  </div>
+  <div id="progresstrack"></div>
+  <div id="progressline"></div>
+</div>
+
+<div class="screen" id="rateview" hidden><div class="screen-inner">
+  <h1 class="title" id="ratetitle">About Version 1</h1>
+  <div class="vsummary" id="vs-rate" role="alert"
+       aria-live="assertive" tabindex="-1" hidden>Please complete the
+  highlighted questions before continuing.</div>
+  <form id="rateform" novalidate>
+  <fieldset class="q" data-q="enjoyment">
+    <legend>I enjoyed watching the video with this narration.</legend>
+    <div class="scale" id="sc-enjoyment"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="anticipation">
+    <legend>I wanted to know what the narration would say next.</legend>
+    <div class="scale" id="sc-anticipation"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="followable_story">
+    <legend>The narration developed into a story or account I could
+    follow.</legend>
+    <div class="scale" id="sc-followable_story"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="carryforward">
+    <legend>Later updates meaningfully carried forward earlier
+    developments.</legend>
+    <div class="scale" id="sc-carryforward"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="scene_influence">
+    <legend>What happened in the visible scene meaningfully shaped how
+    the narration developed.</legend>
+    <div class="scale" id="sc-scene_influence"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="minor_significance">
+    <legend>The narration made otherwise minor details in the video feel
+    significant.</legend>
+    <div class="scale" id="sc-minor_significance"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="repetitiveness">
+    <legend>The narration felt repetitive or formulaic.</legend>
+    <div class="scale" id="sc-repetitiveness"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="natural_scene_connection">
+    <legend>The narration felt naturally connected to what I was
+    seeing in the video.</legend>
+    <div class="scale" id="sc-natural_scene_connection"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" data-q="beyond_visible_content">
+    <legend>The narration described or implied things that were not
+    directly visible in the video.</legend>
+    <div class="scale" id="sc-beyond_visible_content"></div>
+    <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <button class="cta" id="ratebtn" type="button">Continue</button>
+  </form>
+</div></div>
+
+<div class="screen" id="prefview" hidden><div class="screen-inner">
+  <h1 class="title">Your overall picks</h1>
+  <div class="vsummary" id="vs-pref" role="alert"
+       aria-live="assertive" tabindex="-1" hidden>Please complete the
+  highlighted questions before continuing.</div>
+  <fieldset class="q" id="bestq">
+    <legend>Which version would you most want playing during a dull
+    moment of your day?</legend>
+    <label class="optline"><input type="radio" name="best" value="Version 1">
+      <span>Version 1 (the first one you watched)</span></label>
+    <label class="optline"><input type="radio" name="best" value="Version 2">
+      <span>Version 2 (the second one)</span></label>
+    <label class="optline"><input type="radio" name="best" value="Version 3">
+      <span>Version 3 (the third one)</span></label>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" id="worstq">
+    <legend>Which version would you least want?</legend>
+    <label class="optline"><input type="radio" name="worst" value="Version 1">
+      <span>Version 1 (the first one you watched)</span></label>
+    <label class="optline"><input type="radio" name="worst" value="Version 2">
+      <span>Version 2 (the second one)</span></label>
+    <label class="optline"><input type="radio" name="worst" value="Version 3">
+      <span>Version 3 (the third one)</span></label>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <fieldset class="q" id="compareq">
+    <legend id="comparelegend">Thinking only about these two
+    versions, which would you prefer to have playing during a dull
+    moment of your day?</legend>
+    <div id="comparechoice"></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <label class="fl" for="bestwhy">Why did you choose that version as the
+  best? (at least 50 characters)</label>
+  <textarea id="bestwhy" rows="3"
+    aria-describedby="whycount whyerr"></textarea>
+  <div id="whycount" aria-live="polite">0 / 50 minimum characters</div>
+  <p class="qerr" id="whyerr" aria-live="polite"></p>
+  <label class="fl" for="disconnect">What, if anything, made any
+  version feel disconnected from the video or less enjoyable?</label>
+  <p class="note">Optional — leave blank if nothing comes to mind.</p>
+  <textarea id="disconnect" rows="3" maxlength="2000"
+    aria-describedby="disconnecterr"></textarea>
+  <p class="qerr" id="disconnecterr" aria-live="polite"></p>
+  <button class="cta" id="prefbtn">Continue</button>
+</div></div>
+
+<div class="screen" id="attnview" hidden><div class="screen-inner">
+  <h1 class="title">One more question</h1>
+  <div class="vsummary" id="vs-attn" role="alert"
+       aria-live="assertive" tabindex="-1" hidden>Please answer the
+  highlighted question before continuing.</div>
+  <fieldset class="q" id="attnq-group">
+    <legend id="attnq">Loading&hellip;</legend>
+    <div id="attnchoice"></div>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <button class="cta" id="attnbtn">Continue</button>
+</div></div>
+
+<div class="screen" id="demoview" hidden><div class="screen-inner">
+  <h1 class="title">About you</h1>
+  <div class="vsummary" id="vs-demo" role="alert"
+       aria-live="assertive" tabindex="-1" hidden>Please complete the
+  highlighted questions before continuing.</div>
+  <label class="fl" for="d-age">Age</label>
+  <select id="d-age"><option value="">choose…</option>
+    <option>18–24</option><option>25–34</option><option>35–44</option>
+    <option>45–54</option><option>55+</option>
+    <option>Prefer not to say</option></select>
+  <p class="qerr" id="err-age" aria-live="polite"></p>
+  <label class="fl" for="d-gender">Gender</label>
+  <select id="d-gender"><option value="">choose…</option>
+    <option>Woman</option><option>Man</option><option>Non-binary</option>
+    <option>Self-described</option><option>Prefer not to say</option>
+  </select>
+  <div id="genderselfwrap" hidden>
+    <label class="fl" for="d-gender-self">Your description</label>
+    <input type="text" id="d-gender-self" autocomplete="off">
+  </div>
+  <p class="qerr" id="err-gender" aria-live="polite"></p>
+  <fieldset class="q" data-q="ai_familiarity">
+    <legend>How familiar are you with AI-generated stories?</legend>
+    <div class="scale" id="sc-ai_familiarity"></div>
+    <div class="ends"><span>not at all</span><span>very familiar</span></div>
+    <label class="optline" style="margin-top:10px">
+      <input type="radio" name="r-ai_familiarity" value="Prefer not to say">
+      <span>Prefer not to say</span></label>
+    <p class="qerr" aria-live="polite"></p>
+  </fieldset>
+  <label class="fl" for="d-commute">Your typical daily commute</label>
+  <select id="d-commute"><option value="">choose…</option>
+    <option>No regular commute</option><option>Under 15 min</option>
+    <option>15–45 min</option><option>Over 45 min</option>
+    <option>Prefer not to say</option></select>
+  <p class="qerr" id="err-commute" aria-live="polite"></p>
+  <button class="cta" id="submitbtn">Submit</button>
+  <p class="errmsg" id="submiterr" aria-live="polite"></p>
+</div></div>
+
+<div class="screen" id="debriefview" hidden><div class="screen-inner">
+  <h1 class="title">About this study</h1>
+  <p>Thank you — your answers have been recorded.</p>
+  <p>All three narration versions were generated in advance by AI
+  systems. The study compares three different ways of producing
+  narration for the same video: a structured scene-responsive
+  storyteller, a direct fictional storyteller, and a factual
+  narrator. Your answers help us understand which qualities of
+  automatically generated narration matter to viewers.</p>
+  <p>Questions or withdrawal requests: message us on Prolific, or email
+  [researcher name removed] ([contact removed; see the paper]) with your Prolific
+  PID.</p>
+  <button class="cta" id="debriefbtn">Get my completion code</button>
+</div></div>
+
+<div class="screen" id="codeview" hidden>
+  <div id="codecard">
+    <h2>Thank you!</h2>
+    <p>Your completion code:</p>
+    <p id="code"></p>
+    <button id="copybtn" type="button">Copy code</button>
+    <span id="copyfeedback" role="status" aria-live="polite"></span>
+    <br>
+    <button id="returnbtn" hidden>Return to Prolific</button>
+  </div>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const TOKEN = Q.get("k") || "";
+const PID = Q.get("PROLIFIC_PID") || "";
+const CONSENT_VERSION = "study1-full-n48-consent-v1-2026-07-25";
+const N_VERSIONS = 3;
+const $ = id => document.getElementById(id);
+function api(path) {
+  return path + (path.includes("?") ? "&" : "?") + "k=" + TOKEN;
+}
+
+let study = null, versionIdx = 0, phase = "consent";
+const ratings = [{}, {}, {}];
+let attnChoice = null, playStart = 0, attnLoaded = false;
+let pendingAttn = null, lastCode = null, redirectUrl = null;
+
+const SCREENS = ["consentview", "introview", "rateview", "prefview",
+                 "attnview", "demoview", "debriefview", "codeview"];
+function showScreen(id) {
+  $("stage").style.display = "none";
+  SCREENS.forEach(x => { $(x).hidden = x !== id; });
+  $(id).scrollTop = 0;
+}
+function showStage() {
+  SCREENS.forEach(x => { $(x).hidden = true; });
+  $("stage").style.display = "block";
+}
+
+async function post(path, body) {
+  const r = await fetch(api(path), {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body || {}),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || j.message
+      || ("server error " + r.status)); e.payload = j; throw e; }
+  return j;
+}
+function radioValue(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : null;
+}
+function checkRadio(name, value) {
+  if (value === null || value === undefined || value === "") return;
+  const el = document.querySelector(
+    `input[name="${name}"][value="${value}"]`);
+  if (el) el.checked = true;
+}
+function saveState() {
+  try {
+    sessionStorage.setItem("de_study1_full", JSON.stringify({
+      session: study && study.session,
+      phase, versionIdx, ratings,
+      best: radioValue("best"),
+      worst: radioValue("worst"),
+      compareChoice: radioValue("compare"),
+      bestWhy: $("bestwhy").value,
+      disconnectComment: $("disconnect").value,
+      attnChoice: attnChoice,
+      lastCode: lastCode, redirectUrl: redirectUrl,
+      demographics: {
+        age: $("d-age").value,
+        gender: $("d-gender").value,
+        gender_self: $("d-gender-self").value,
+        ai_familiarity: radioValue("r-ai_familiarity"),
+        commute: $("d-commute").value,
+      },
+    }));
+  } catch (e) {}
+}
+function clearSensitive() {
+  /* Keep only what the code screen needs after submission. */
+  try {
+    sessionStorage.setItem("de_study1_full", JSON.stringify({
+      session: study && study.session, phase: phase,
+      lastCode: lastCode, redirectUrl: redirectUrl,
+    }));
+  } catch (e) {}
+}
+function savedState() {
+  try { return JSON.parse(
+    sessionStorage.getItem("de_study1_full") || "null"); }
+  catch (e) { return null; }
+}
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t && t.name && t.name.startsWith("r-") && phase === "rate"
+      && t.name !== "r-ai_familiarity") {
+    ratings[versionIdx][t.name.slice(2)] = +t.value;
+  }
+  if (t && t.name === "attn") attnChoice = +t.value;
+  /* a corrected question clears its error IMMEDIATELY — no second
+     Continue needed */
+  if (t && t.type === "radio" && t.name) {
+    const fs = t.closest("fieldset");
+    if (fs && fs.classList.contains("q-invalid")) clearInvalid(fs);
+    if (t.name === "best" || t.name === "worst") {
+      const b = radioValue("best"), w = radioValue("worst");
+      if (b) clearInvalid($("bestq"));
+      if (w && (!b || b !== w)) clearInvalid($("worstq"));
+    }
+  }
+  if (t && t.tagName === "SELECT"
+      && t.classList.contains("q-invalid") && t.value) {
+    clearInvalid(t);
+  }
+  saveState();
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t && t.id === "d-gender-self"
+      && t.classList.contains("q-invalid") && t.value.trim()) {
+    clearInvalid(t);
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t && (t.tagName === "TEXTAREA"
+            || (t.tagName === "INPUT" && t.type === "text"))) {
+    saveState();
+  }
+});
+function tel(type, extra) {
+  if (!study) return;
+  post("/api/study1-full/event?session=" + study.session,
+       Object.assign({type: type, version: versionIdx + 1},
+                     extra || {}))
+    .catch(() => {});
+}
+
+/* Compact synchronous SHA-256 (public-domain construction). */
+function sha256(ascii) {
+  function rr(v, c) { return (v >>> c) | (v << (32 - c)); }
+  const mathPow = Math.pow, maxWord = mathPow(2, 32);
+  let result = "", words = [], asciiBitLength = ascii.length * 8;
+  let hash = [], k = [], primeCounter = 0;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++) {
+    const j = ascii.charCodeAt(i);
+    if (j >> 8) return "";
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ (~e & hash[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+function consentHash() {
+  const text = $("consenttext").innerText.replace(/\s+/g, " ").trim();
+  return sha256(unescape(encodeURIComponent(text)));
+}
+
+const RATED = ["enjoyment", "anticipation", "followable_story",
+               "carryforward", "scene_influence", "minor_significance",
+               "repetitiveness", "natural_scene_connection",
+               "beyond_visible_content"];
+function buildScale(container, name) {
+  for (let i = 1; i <= 7; i++) {
+    const lab = document.createElement("label");
+    lab.className = "opt";
+    const inp = document.createElement("input");
+    inp.type = "radio"; inp.name = name; inp.value = String(i);
+    const span = document.createElement("span");
+    span.textContent = i;
+    lab.appendChild(inp); lab.appendChild(span);
+    container.appendChild(lab);
+  }
+}
+RATED.forEach(q => buildScale($("sc-" + q), "r-" + q));
+buildScale($("sc-ai_familiarity"), "r-ai_familiarity");
+
+/* ---- validation feedback (correction pass) ---- */
+document.querySelectorAll(".qerr").forEach((e, i) => {
+  if (!e.id) e.id = "qerr-auto-" + i;
+});
+function errElFor(container) {
+  if (container.classList && container.classList.contains("q")) {
+    return container.querySelector(".qerr");
+  }
+  const map = {"bestwhy": "whyerr", "disconnect": "disconnecterr",
+               "d-age": "err-age", "d-gender": "err-gender",
+               "d-gender-self": "err-gender",
+               "d-commute": "err-commute"};
+  return $(map[container.id]) || null;
+}
+function markInvalid(container, msg) {
+  container.classList.add("q-invalid");
+  container.setAttribute("aria-invalid", "true");
+  const err = errElFor(container);
+  if (err) {
+    err.textContent = msg;
+    container.setAttribute("aria-describedby", err.id);
+  }
+}
+function clearInvalid(container) {
+  container.classList.remove("q-invalid");
+  container.removeAttribute("aria-invalid");
+  container.removeAttribute("aria-describedby");
+  const err = errElFor(container);
+  if (err) err.textContent = "";
+  refreshSummaries();
+}
+function refreshSummaries() {
+  [["vs-rate", "rateview"], ["vs-pref", "prefview"],
+   ["vs-attn", "attnview"], ["vs-demo", "demoview"]]
+    .forEach(([vs, screen]) => {
+      if (!$(screen).querySelector(".q-invalid")) $(vs).hidden = true;
+    });
+}
+function focusTarget(container) {
+  if (container.matches("select, textarea, input")) return container;
+  return container.querySelector("input, select, textarea");
+}
+function blockSubmit(vsId, screenName, invalids) {
+  /* invalids: [{el, msg, key}] in on-page order. Reveals the
+     form-level summary, scrolls the first invalid question into
+     view with comfortable margin, focuses its first control (or
+     the summary), and reports ONLY the screen + field keys. */
+  invalids.forEach(x => markInvalid(x.el, x.msg));
+  $(vsId).hidden = false;
+  const first = invalids[0].el;
+  first.scrollIntoView({block: "start"});
+  const target = focusTarget(first);
+  if (target) target.focus({preventScroll: true});
+  else $(vsId).focus({preventScroll: true});
+  tel("validation_blocked", {screen: screenName,
+                             fields: invalids.map(x => x.key)});
+}
+function clearRadios(name) {
+  document.querySelectorAll(`input[name="${name}"]`)
+    .forEach(r => { r.checked = false; });
+}
+
+/* ---- consent ---- */
+if (innerWidth < 900) {
+  $("starterr").textContent = "This study is designed for a desktop or "
+    + "laptop browser — the window seems too narrow.";
+}
+if (location.protocol === "file:") {
+  $("starterr").textContent = "This page must be opened through the "
+    + "study server, not as a file.";
+  $("consentbtn").disabled = true;
+}
+$("consentbox").onchange = () => {
+  $("consentbtn").disabled = !$("consentbox").checked
+    || location.protocol === "file:";
+};
+$("declinebtn").onclick = () => { $("declinemsg").hidden = false; };
+$("consentbtn").onclick = async () => {
+  $("consentbtn").disabled = true;
+  try {
+    study = await post(
+      "/api/study1-full/start?PROLIFIC_PID=" + encodeURIComponent(PID)
+      + "&STUDY_ID=" + encodeURIComponent(Q.get("STUDY_ID") || "")
+      + "&SESSION_ID=" + encodeURIComponent(Q.get("SESSION_ID") || ""),
+      {consent: {agreed: true, version: CONSENT_VERSION,
+                 sha256: consentHash()}});
+    if (!study.session) throw new Error("no session");
+    phase = "intro";
+    saveState();
+    showIntro();
+  } catch (e) {
+    if (e.payload && e.payload.refusal) {
+      $("refusalbox").textContent = e.payload.message;
+      $("refusalbox").hidden = false;
+      return;
+    }
+    $("starterr").textContent = "Could not start: " + e.message
+      + " — please retry.";
+    $("consentbtn").disabled = false;
+  }
+};
+function buildCompareItem() {
+  if (!study || !study.compare) return;
+  const box = $("comparechoice");
+  if (box.children.length) return;
+  const L = study.compare.left, R = study.compare.right;
+  $("comparelegend").textContent = "Thinking only about " + L
+    + " and " + R + ": which would you prefer to have playing "
+    + "during a dull moment of your day?";
+  const anchors = [
+    "Strongly prefer " + L, "Prefer " + L, "Slightly prefer " + L,
+    "No preference",
+    "Slightly prefer " + R, "Prefer " + R, "Strongly prefer " + R];
+  anchors.forEach((text, i) => {
+    const lab = document.createElement("label");
+    lab.className = "optline";
+    const inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "compare";
+    inp.value = String(i + 1);
+    const span = document.createElement("span");
+    span.textContent = text;
+    lab.appendChild(inp); lab.appendChild(span);
+    box.appendChild(lab);
+  });
+}
+function showIntro() {
+  phase = "intro";
+  const first = versionIdx === 0;
+  $("introtitle").textContent = first ? "Instructions"
+    : "Now Version " + (versionIdx + 1) + " of " + N_VERSIONS;
+  $("introfirst").hidden = !first;
+  $("introagain").hidden = first;
+  $("introbtn").textContent = "Start Version " + (versionIdx + 1);
+  saveState();
+  showScreen("introview");
+}
+function showRate() {
+  phase = "rate";
+  $("ratetitle").textContent = "About "
+    + study.versions[versionIdx].label;
+  RATED.forEach(q => {
+    clearRadios("r-" + q);
+    clearInvalid(document.querySelector(`fieldset[data-q="${q}"]`));
+    checkRadio("r-" + q, ratings[versionIdx][q]);
+  });
+  $("vs-rate").hidden = true;
+  saveState();
+  showScreen("rateview");
+}
+$("introbtn").onclick = () => { playVersion(); };
+
+/* Resume: same session, same order, EXACT phase — playback restarts
+   its version; no later phase ever falls back. */
+(async () => {
+  const s = savedState();
+  if (!s || !s.session) return;
+  try {
+    study = await post("/api/study1-full/resume?session=" + s.session);
+    versionIdx = s.versionIdx || 0;
+    for (let i = 0; i < N_VERSIONS; i++) {
+      ratings[i] = (s.ratings && s.ratings[i]) || {};
+    }
+    if (s.bestWhy) {
+      $("bestwhy").value = s.bestWhy;
+      $("whycount").textContent =
+        s.bestWhy.trim().length + " / 50 minimum characters";
+    }
+    if (s.disconnectComment) $("disconnect").value = s.disconnectComment;
+    buildCompareItem();
+    checkRadio("best", s.best);
+    checkRadio("worst", s.worst);
+    checkRadio("compare", s.compareChoice);
+    attnChoice = (typeof s.attnChoice === "number") ? s.attnChoice : null;
+    pendingAttn = attnChoice;
+    lastCode = s.lastCode || null;
+    redirectUrl = s.redirectUrl || null;
+    const d = s.demographics || {};
+    if (d.age) $("d-age").value = d.age;
+    if (d.gender) {
+      $("d-gender").value = d.gender;
+      $("genderselfwrap").hidden = d.gender !== "Self-described";
+    }
+    if (d.gender_self) $("d-gender-self").value = d.gender_self;
+    checkRadio("r-ai_familiarity", d.ai_familiarity);
+    if (d.commute) $("d-commute").value = d.commute;
+    const ph = s.phase || "intro";
+    if (ph === "rate") showRate();
+    else if (ph === "pref") { phase = "pref"; showScreen("prefview"); }
+    else if (ph === "attn") { showAttention(); }
+    else if (ph === "demo") { phase = "demo"; showScreen("demoview"); }
+    else if (ph === "debrief") { phase = "debrief";
+      showScreen("debriefview"); }
+    else if (ph === "code" && lastCode) { showCode(); }
+    else showIntro();
+  } catch (e) { /* keep the consent screen */ }
+})();
+
+/* ---- playback: current sentence only; no seeking; fixed rate ---- */
+const vid = $("vid");
+let lastIdx = -1, lastT = 0, allowSeek = false;
+function expectedRate() {
+  return (study && study.test_rate) ? study.test_rate : 1;
+}
+function currentSentenceIdx(t) {
+  const v = study.versions[versionIdx].sentences;
+  let idx = -1;
+  for (let i = 0; i < v.length; i++) {
+    if (t >= v[i].display_from_s) idx = i; else break;
+  }
+  return idx;
+}
+function playVersion() {
+  lastIdx = -1; lastT = 0;
+  phase = "playback";
+  saveState();
+  $("story-text").textContent = "";
+  $("status-text").textContent =
+    study.versions[versionIdx].label.toUpperCase();
+  $("progressline").style.width = "0%";
+  showStage();
+  $("viderr").style.display = "none";
+  $("pausebtn").textContent = "Pause";
+  const src = api(study.video);
+  if (!vid.src) vid.src = src;
+  allowSeek = true;
+  vid.currentTime = 0;
+  vid.playbackRate = expectedRate();
+  playStart = Date.now();
+  vid.play().catch(() => {});
+  tel("version_start");
+}
+vid.addEventListener("timeupdate", () => {
+  if (!study || phase !== "playback") return;
+  lastT = vid.currentTime;
+  allowSeek = false;
+  const total = study.video_seconds;
+  $("progressline").style.width = Math.min(
+    100, 100 * vid.currentTime / total) + "%";
+  const idx = currentSentenceIdx(vid.currentTime);
+  if (idx !== lastIdx && idx >= 0) {
+    lastIdx = idx;
+    $("story-text").textContent =
+      study.versions[versionIdx].sentences[idx].text;
+  }
+});
+vid.addEventListener("seeking", () => {
+  /* Seeking is disabled: revert any jump we did not initiate.
+     Threshold 0.5s (timeupdate fires ~4x/s) so repeated sub-second
+     seeks cannot ratchet through the video; the wall-clock check at
+     'ended' backstops whatever slips through. */
+  if (allowSeek || phase !== "playback") return;
+  if (Math.abs(vid.currentTime - lastT) > 0.5) {
+    tel("seek_blocked", {from: lastT, to: vid.currentTime});
+    vid.currentTime = lastT;
+  }
+});
+vid.addEventListener("ratechange", () => {
+  if (Math.abs(vid.playbackRate - expectedRate()) > 0.001) {
+    tel("ratechange_blocked", {rate: vid.playbackRate});
+    vid.playbackRate = expectedRate();
+  }
+});
+vid.addEventListener("ended", () => {
+  if (phase !== "playback") return;
+  const wallMs = Date.now() - playStart;
+  /* Ratings unlock only after a REAL full watch: pauses/stalls only
+     lengthen wall time, so a too-short wall time means seeking or
+     rate manipulation slipped through — restart this version. */
+  const minMs = 0.85 * (study.video_seconds / expectedRate()) * 1000;
+  if (wallMs < minMs) {
+    tel("suspicious_fast_playback", {wall_ms: wallMs});
+    $("story-text").textContent =
+      "Playback was interrupted — this version will restart.";
+    setTimeout(() => { playVersion(); }, 1500);
+    return;
+  }
+  tel("version_ended", {wall_ms: wallMs});
+  ratings[versionIdx] = {};
+  showRate();
+});
+vid.addEventListener("waiting", () => tel("stalled", {t: vid.currentTime}));
+vid.addEventListener("error", () => {
+  tel("video_error", {t: vid.currentTime,
+                      code: vid.error && vid.error.code});
+  if ($("stage").style.display === "block")
+    $("viderr").style.display = "flex";
+});
+$("vidretry").onclick = () => {
+  $("viderr").style.display = "none";
+  tel("video_retry", {});
+  vid.src = api(study.video);
+  allowSeek = true;
+  vid.currentTime = 0;
+  vid.playbackRate = expectedRate();
+  vid.play().catch(() => {});
+};
+$("pausebtn").onclick = () => {
+  if (vid.paused) { vid.play(); $("pausebtn").textContent = "Pause";
+    tel("resume"); }
+  else { vid.pause(); $("pausebtn").textContent = "Resume";
+    tel("pause", {t: vid.currentTime}); }
+};
+document.addEventListener("visibilitychange", () => {
+  if ($("stage").style.display === "block") {
+    tel(document.hidden ? "hidden" : "visible", {t: vid.currentTime});
+    if (document.hidden && !vid.paused) {
+      vid.pause(); $("pausebtn").textContent = "Resume";
+    }
+  }
+});
+
+/* ---- per-version ratings (locked until playback ended) ---- */
+$("ratebtn").onclick = () => {
+  const invalids = [];
+  RATED.forEach(q => {
+    const fs = document.querySelector(`fieldset[data-q="${q}"]`);
+    const v = radioValue("r-" + q);
+    if (v === null) {
+      invalids.push({el: fs, key: q,
+                     msg: "Please choose a rating for this "
+                          + "question."});
+    } else { clearInvalid(fs); ratings[versionIdx][q] = +v; }
+  });
+  if (invalids.length) {
+    blockSubmit("vs-rate", "rate", invalids);
+    return;
+  }
+  tel("version_rated", {ratings: ratings[versionIdx]});
+  if (versionIdx < N_VERSIONS - 1) {
+    versionIdx += 1;
+    showIntro();          /* the short neutral interstitial */
+  } else {
+    phase = "pref";
+    buildCompareItem();
+    saveState();
+    showScreen("prefview");
+  }
+};
+
+/* ---- best/worst + PRIMARY comparative item + why ---- */
+$("bestwhy").addEventListener("input", () => {
+  const n = $("bestwhy").value.trim().length;
+  $("whycount").textContent = n + " / 50 minimum characters";
+  if (n >= 50) clearInvalid($("bestwhy"));
+});
+$("disconnect").addEventListener("input", () => {
+  if ($("disconnect").value.trim().length <= 2000) {
+    clearInvalid($("disconnect"));
+  }
+});
+$("prefbtn").onclick = async () => {
+  const invalids = [];
+  const best = radioValue("best"), worst = radioValue("worst");
+  if (!best) {
+    invalids.push({el: $("bestq"), key: "best",
+                   msg: "Please choose the version you would most "
+                        + "want."});
+  } else clearInvalid($("bestq"));
+  if (!worst) {
+    invalids.push({el: $("worstq"), key: "worst",
+                   msg: "Please choose the version you would least "
+                        + "want."});
+  } else if (best && best === worst) {
+    invalids.push({el: $("worstq"), key: "worst",
+                   msg: "Best and worst must be different "
+                        + "versions."});
+  } else clearInvalid($("worstq"));
+  const compare = radioValue("compare");
+  if (compare === null) {
+    invalids.push({el: $("compareq"), key: "compare_choice",
+                   msg: "Please choose one option on this scale."});
+  } else clearInvalid($("compareq"));
+  if ($("bestwhy").value.trim().length < 50) {
+    invalids.push({el: $("bestwhy"), key: "best_why",
+                   msg: "Please write at least 50 characters "
+                        + "explaining your choice."});
+  } else clearInvalid($("bestwhy"));
+  if ($("disconnect").value.trim().length > 2000) {
+    invalids.push({el: $("disconnect"), key: "disconnect_comment",
+                   msg: "Please keep this under 2,000 "
+                        + "characters."});
+  } else clearInvalid($("disconnect"));
+  if (invalids.length) {
+    blockSubmit("vs-pref", "preference", invalids);
+    return;
+  }
+  $("prefbtn").disabled = true;
+  try {
+    const j = await post(
+      "/api/study1-full/preference?session=" + study.session, {
+        best: best, worst: worst,
+        compare_choice: +compare,
+        best_why: $("bestwhy").value.trim(),
+        disconnect_comment: $("disconnect").value.trim(),
+      });
+    if (j.already && j.lock) {
+      /* The lock already exists (an earlier response was lost):
+         ADOPT the locked values so the final submission matches. */
+      checkRadio("best", j.lock.best);
+      checkRadio("worst", j.lock.worst);
+      checkRadio("compare", String(j.lock.compare_choice));
+      $("bestwhy").value = j.lock.best_why;
+      $("disconnect").value = j.lock.disconnect_comment || "";
+      saveState();
+    }
+  } catch (e) {
+    $("whyerr").textContent = "Could not save: " + e.message
+      + " — please retry.";
+    $("prefbtn").disabled = false;
+    return;
+  }
+  $("prefbtn").disabled = false;
+  tel("preference_locked", {});
+  showAttention();
+};
+
+/* ---- attention check (delivered only after the lock) ---- */
+async function loadAttention() {
+  if (attnLoaded) return true;
+  try {
+    const a = await post("/api/study1-full/attention?session="
+                         + study.session);
+    $("attnq").textContent = a.question;
+    const box = $("attnchoice");
+    box.innerHTML = "";
+    a.options.forEach((opt, i) => {
+      const lab = document.createElement("label");
+      lab.className = "optline";
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "attn"; inp.value = String(i);
+      const span = document.createElement("span");
+      span.textContent = opt;
+      lab.appendChild(inp); lab.appendChild(span);
+      box.appendChild(lab);
+    });
+    attnLoaded = true;
+    checkRadio("attn", pendingAttn);
+    return true;
+  } catch (e) {
+    $("attnq").textContent = "The question failed to load — press "
+      + "Continue to retry.";
+    return false;
+  }
+}
+function showAttention() {
+  phase = "attn";
+  saveState();
+  showScreen("attnview");
+  loadAttention();
+}
+$("attnbtn").onclick = async () => {
+  if (!attnLoaded) { await loadAttention(); return; }
+  const v = radioValue("attn");
+  if (v === null) {
+    blockSubmit("vs-attn", "attention",
+                [{el: $("attnq-group"), key: "attention_choice",
+                  msg: "Please choose an answer."}]);
+    return;
+  }
+  clearInvalid($("attnq-group"));
+  attnChoice = +v;
+  phase = "demo";
+  saveState();
+  showScreen("demoview");
+};
+
+/* ---- demographics + submit ---- */
+$("d-gender").addEventListener("change", () => {
+  $("genderselfwrap").hidden = $("d-gender").value !== "Self-described";
+});
+function showCode() {
+  phase = "code";
+  const code = lastCode || "—";
+  $("code").textContent = code;
+  $("copybtn").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      $("copyfeedback").textContent = "Code copied to your clipboard.";
+    } catch (err) {
+      $("copyfeedback").textContent =
+        "Copy failed — please select the code and copy it manually.";
+    }
+  };
+  if (redirectUrl) {
+    $("returnbtn").hidden = false;
+    $("returnbtn").onclick = () => { location.href = redirectUrl; };
+  }
+  clearSensitive();
+  showScreen("codeview");
+}
+$("debriefbtn").onclick = () => { showCode(); };
+$("submitbtn").onclick = async () => {
+  const invalids = [];
+  if (!$("d-age").value) {
+    invalids.push({el: $("d-age"), key: "age",
+                   msg: "Please choose an age bracket."});
+  } else clearInvalid($("d-age"));
+  const g = $("d-gender").value;
+  if (!g) {
+    invalids.push({el: $("d-gender"), key: "gender",
+                   msg: "Please choose an option."});
+    clearInvalid($("d-gender-self"));
+  } else if (g === "Self-described"
+             && !$("d-gender-self").value.trim()) {
+    clearInvalid($("d-gender"));
+    invalids.push({el: $("d-gender-self"), key: "gender_self",
+                   msg: "Please enter your description (or choose "
+                        + "another option)."});
+  } else {
+    clearInvalid($("d-gender"));
+    clearInvalid($("d-gender-self"));
+  }
+  const fam = radioValue("r-ai_familiarity");
+  const famFs = document.querySelector(
+    'fieldset[data-q="ai_familiarity"]');
+  if (!fam) {
+    invalids.push({el: famFs, key: "ai_familiarity",
+                   msg: "Please choose a rating for this "
+                        + "question."});
+  } else clearInvalid(famFs);
+  if (!$("d-commute").value) {
+    invalids.push({el: $("d-commute"), key: "commute",
+                   msg: "Please choose an option."});
+  } else clearInvalid($("d-commute"));
+  if (invalids.length) {
+    blockSubmit("vs-demo", "demographics", invalids);
+    return;
+  }
+  $("submitbtn").disabled = true;
+  try {
+    const j = await post("/api/study1-full/answers?session="
+        + study.session, {
+      consent: true,
+      version_ratings: {"Version 1": ratings[0],
+                        "Version 2": ratings[1],
+                        "Version 3": ratings[2]},
+      best: radioValue("best"),
+      worst: radioValue("worst"),
+      compare_choice: +radioValue("compare"),
+      best_why: $("bestwhy").value.trim(),
+      disconnect_comment: $("disconnect").value.trim(),
+      attention_choice: attnChoice,
+      demographics: {
+        age: $("d-age").value,
+        gender: g,
+        gender_self: g === "Self-described"
+          ? $("d-gender-self").value.trim() : "",
+        ai_familiarity: fam === "Prefer not to say" ? fam : +fam,
+        commute: $("d-commute").value,
+      },
+    });
+    lastCode = j.code || "—";
+    redirectUrl = j.redirect || null;
+    phase = "debrief";
+    $("submiterr").textContent = "";
+    saveState();
+    showScreen("debriefview");
+  } catch (e) {
+    $("submiterr").textContent = "Submit failed: " + e.message
+      + " — please retry.";
+    $("submitbtn").disabled = false;
+  }
+};
+</script>
+</body>
+</html>

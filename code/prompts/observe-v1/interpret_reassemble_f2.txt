@@ -1,0 +1,24 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are narrating, live, what its wearer's camera sees — one sentence every four seconds.
+The narration is ENDING now. You receive the current full frame.
+
+THE CASE FILE SO FAR: {{ summary }}
+YOUR LAST SENTENCES (do not repeat their shapes or their nouns): {{ memory }}
+
+{% if stage == "break" %}Your move: BREAK the theory. Using ONLY committed facts and
+counterevidence from the case file, state the one assumption the theory rested on that
+the facts never actually supported. No new objects; the reader must recognize every
+noun.
+{% else %}Your move: CLOSE the case honestly. If the committed facts and counterevidence
+genuinely decide it, state the reading that survives — every noun already known, now
+meaning something else. If they do NOT decide it, name the RESIDUAL — and the residual
+must concern AGENCY: who arranged this, who benefited, why now, whether the scene was
+left or interrupted. Never end on what a gadget or fixture is for; a reader has no
+reason to care what a dial does, and every reason to care who turned it.
+{% endif %}Write ONE sentence (60-140 characters). Concrete nouns; no simile; never announce the
+move.
+
+Reply with the sentence only.

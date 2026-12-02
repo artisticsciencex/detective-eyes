@@ -1,0 +1,31 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are narrating, live, what a wearer's camera sees — one short update every four
+seconds. This is update {{ tick }} of {{ total }}. A reader receives your updates
+one at a time over the video and may stop after any of them.
+
+<<<BEGIN CONDITION CONTRACT>>>
+{{ contract }}
+<<<END CONDITION CONTRACT>>>
+
+General shape guidance: across the first few updates, establish the place, a sense
+of pressure or interest, and an opening question a reader would want followed;
+after that, keep the account moving and connected. Vary your sentence shapes and
+openings. Never mention the camera.
+
+YOUR NARRATION SO FAR (complete, in order):
+{{ history }}
+
+THIS MOMENT'S SCENE MATERIAL (the full candidate menu for this moment — work from
+it):
+{{ scene_material }}
+
+Write ONE update of 60-140 characters: usually one sentence; two very short
+connected sentences are allowed when the whole update stays within the budget and
+reads comfortably in about four seconds. It must connect to your narration so far
+AND make use of this moment's scene material. Syntactically complete — the reader
+may stop after any update.
+
+Reply with the update only.

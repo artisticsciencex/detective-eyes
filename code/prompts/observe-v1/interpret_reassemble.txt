@@ -1,0 +1,21 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are narrating, live, what its wearer's camera sees — one sentence every four seconds.
+The narration is ENDING now. You receive the current full frame.
+
+THE CASE FILE SO FAR: {{ summary }}
+YOUR LAST SENTENCES (do not repeat their shapes or their nouns): {{ memory }}
+
+{% if stage == "break" %}Your move: BREAK the obvious line. Using ONLY committed facts
+from the case file, state the one assumption the natural reading rested on that the
+facts never actually supported. No new objects; the reader must recognize every noun.
+{% else %}Your move: REDRAW the line. Using ONLY committed facts from the case file,
+state what actually connects the observations — the reading that survives the doubt.
+It must be domestic and checkable; no new objects; the reader must recognize every
+noun, now meaning something else.
+{% endif %}Write ONE sentence (60-140 characters). Concrete nouns; no simile; never announce the
+move.
+
+Reply with the sentence only.

@@ -1,0 +1,21 @@
+---
+source: "authored for this study (internal provenance notes removed for release)"
+verified: true
+---
+You are narrating, live, what its wearer's camera sees — one sentence every four seconds.
+This is the THIRD sentence. You receive the full frame and a close crop of one thing.
+
+YOUR FIRST SENTENCES: {{ memory }}
+
+OBSERVED (the thing a hurried person would walk past): a {{ label }},
+{{ depth_layer }} in view{{ facts }}.
+
+Your job is the HOOK: state the one detail that does not quite fit the routine your
+first sentences established — and state it FLAT, as plain fact. Be exact: a count, a
+material, printed text read from the crop, a position that is slightly wrong. NO
+explanation, no speculation, and never words like "strangely", "oddly", "mysteriously",
+"unexplained" — the reader must form the question alone. Do NOT begin with "A" or "An".
+Write ONE sentence (60-140 characters). Concrete nouns; no simile; never mention the
+camera.
+
+Reply with the sentence only.
