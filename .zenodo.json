@@ -1,0 +1,47 @@
+{
+  "title": "Detective Eyes: code, prompts and study materials",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "Artifact release for the IUI '27 paper \"Detective Eyes: Environment-Responsive Narrative Interfaces that Turn Looking into Storytelling\": the code that ran both studies, all prompts, the model configuration, the 24 frozen Part I narrations, the questionnaires, the analysis scripts and aggregate result tables. It contains no participant-level data and no video. Code is MIT; prompts, documentation and most content are CC BY 4.0; narrations derived from the two Project Aria clips are non-commercial (see LICENSE-CONTENT).",
+  "creators": [
+    {
+      "name": "Zhang, Qing",
+      "affiliation": "The University of Tokyo",
+      "orcid": "0000-0002-0622-932X"
+    },
+    {
+      "name": "Starner, Thad",
+      "affiliation": "Georgia Institute of Technology",
+      "orcid": "0000-0001-8442-7842"
+    },
+    {
+      "name": "Itoh, Yuta",
+      "affiliation": "Institute of Science Tokyo",
+      "orcid": "0000-0002-5901-797X"
+    },
+    {
+      "name": "Rekimoto, Jun",
+      "affiliation": "Sony Computer Science Laboratories",
+      "orcid": "0000-0002-3629-2514"
+    },
+    {
+      "name": "Ishiguro, Yoshio",
+      "affiliation": "The University of Tokyo",
+      "orcid": "0000-0002-1781-6212"
+    }
+  ],
+  "keywords": [
+    "interactive narrative",
+    "vision-language models",
+    "mobile camera",
+    "intelligent user interfaces"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1145/3817122.3872907",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    }
+  ]
+}
