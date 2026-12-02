@@ -3,6 +3,7 @@
 This is the public artifact release for the IUI 2027 paper "Detective Eyes: Environment-Responsive Narrative Interfaces that Turn Looking into Storytelling".
 
 - **Paper:** In *32nd International Conference on Intelligent User Interfaces (IUI '27)*, February 08-11, 2027, Helsinki, Finland. ACM. https://doi.org/10.1145/3817122.3872907
+- **Archive:** version 1.0.0 is archived on Zenodo, https://doi.org/10.5281/zenodo.24745311. The repository is https://github.com/artisticsciencex/detective-eyes.
 - **Authors and contact:** as listed on the paper.
 
 It contains the code that ran both studies, all prompts, the 24 frozen Part I narrations, the questionnaires, and the aggregate result tables. It contains no participant-level data and no video (see "Deliberately excluded").
